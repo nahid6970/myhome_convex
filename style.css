@@ -497,6 +497,55 @@ body {
   border: 2px solid #4CAF50;
 }
 
+.link-item.bulk-selected {
+  outline: 2px solid #ffca66;
+  outline-offset: 2px;
+}
+
+.bulk-select-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #222;
+  border: 1px solid #ffca66;
+  cursor: pointer;
+}
+
+.bulk-select-checkbox {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #ffca66;
+  cursor: pointer;
+}
+
+.bulk-edit-controls {
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  color: #ffca66;
+  font-size: 11px;
+  background: #222;
+  border: 1px solid #555;
+  border-radius: 4px;
+}
+
+.bulk-edit-controls button {
+  padding: 3px 7px;
+  color: #fff;
+  background: #444;
+  border: 1px solid #777;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.bulk-edit-controls button:hover {
+  border-color: #ffca66;
+}
+
 .edit-buttons {
   display: none;
   gap: 5px;

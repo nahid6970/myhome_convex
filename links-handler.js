@@ -1,6 +1,7 @@
 console.log('🔍 links-handler.js loaded!');
 
 let links = [];
+const selectedLinkIds = new Set();
 let draggedElement = null;
 let duplicateInfoById = new Map();
 let currentReminderDraft = null;
@@ -24,6 +25,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'F1') {
     e.preventDefault();
     window.editMode = !window.editMode;
+    if (!window.editMode) selectedLinkIds.clear();
     console.log('🔵 Edit mode toggled:', window.editMode);
 
     const container = document.querySelector('.flex-container2');
@@ -38,6 +40,7 @@ document.addEventListener('keydown', (e) => {
 
     // Re-render to show/hide edit buttons
     renderLinks();
+    updateBulkEditControls();
     if (typeof loadSidebarButtons === 'function') {
       loadSidebarButtons();
     }
@@ -1116,8 +1119,65 @@ function renderLinks() {
     console.log('✅ FAB in DOM:', document.getElementById('fab-add-link'));
   }
 
+  updateBulkEditControls();
   console.log('✅ renderLinks() completed!');
 }
+
+function updateBulkEditControls() {
+  const controls = document.getElementById('bulk-edit-controls');
+  const count = document.getElementById('bulk-selection-count');
+  if (!controls || !count) return;
+  controls.style.display = window.editMode ? 'flex' : 'none';
+  count.textContent = `${selectedLinkIds.size} selected`;
+}
+
+function openBulkCssEditor() {
+  const selected = links.filter(link => selectedLinkIds.has(String(link._id)) && !link.is_separator);
+  if (!selected.length) {
+    window.showNotification('Select one or more links first.', 'info');
+    return;
+  }
+  document.querySelectorAll('#bulk-css-form [data-bulk-css]').forEach(input => { input.value = ''; });
+  document.getElementById('bulk-css-description').textContent = `Apply CSS customization to ${selected.length} selected item${selected.length === 1 ? '' : 's'}.`;
+  document.getElementById('bulk-css-popup').classList.remove('hidden');
+}
+
+document.getElementById('bulk-edit-open')?.addEventListener('click', openBulkCssEditor);
+document.getElementById('bulk-selection-clear')?.addEventListener('click', () => {
+  selectedLinkIds.clear();
+  renderLinks();
+  updateBulkEditControls();
+});
+
+document.getElementById('bulk-css-form')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const stylePatch = {};
+  document.querySelectorAll('#bulk-css-form [data-bulk-css]').forEach(input => {
+    const value = input.value.trim();
+    if (value) stylePatch[input.dataset.bulkCss] = value;
+  });
+  if (!Object.keys(stylePatch).length) {
+    window.showNotification('Enter at least one CSS value to apply.', 'info');
+    return;
+  }
+  const selected = links.filter(link => selectedLinkIds.has(String(link._id)) && !link.is_separator);
+  if (!selected.length) return;
+  try {
+    await Promise.all(selected.map(link => window.convexMutation('functions:updateLink', {
+      id: link._id,
+      urls: link.urls || [link.url].filter(Boolean),
+      url: link.url || (link.urls || [])[0] || '',
+      default_type: link.default_type || 'text',
+      ...stylePatch,
+    })));
+    document.getElementById('bulk-css-popup').classList.add('hidden');
+    await loadLinks();
+    window.showNotification(`CSS updated on ${selected.length} item${selected.length === 1 ? '' : 's'}!`, 'success');
+  } catch (error) {
+    console.error('Error applying bulk CSS:', error);
+    alert('Could not apply CSS to all selected items: ' + error.message);
+  }
+});
 
 async function checkAllYouTubeUpdates() {
   console.log('📺 Checking YouTube updates...');
@@ -1947,6 +2007,24 @@ function createLinkItem(link, index) {
     const editControls = document.createElement('div');
     editControls.className = 'item-edit-controls';
 
+    const selectLabel = document.createElement('label');
+    selectLabel.className = 'bulk-select-label';
+    selectLabel.title = 'Select for bulk CSS edit';
+    const selectBox = document.createElement('input');
+    selectBox.type = 'checkbox';
+    selectBox.className = 'bulk-select-checkbox';
+    selectBox.checked = selectedLinkIds.has(String(link._id));
+    selectBox.setAttribute('aria-label', `Select ${link.name || link.text || 'link'} for bulk CSS edit`);
+    selectBox.addEventListener('click', event => event.stopPropagation());
+    selectBox.addEventListener('change', () => {
+      if (selectBox.checked) selectedLinkIds.add(String(link._id));
+      else selectedLinkIds.delete(String(link._id));
+      li.classList.toggle('bulk-selected', selectBox.checked);
+      updateBulkEditControls();
+    });
+    selectLabel.appendChild(selectBox);
+    editControls.appendChild(selectLabel);
+
     const editBtn = document.createElement('button');
     editBtn.className = 'edit-btn';
     editBtn.innerHTML = '';
@@ -1970,6 +2048,7 @@ function createLinkItem(link, index) {
     editControls.appendChild(delBtn);
     
     li.appendChild(editControls);
+    li.classList.toggle('bulk-selected', selectedLinkIds.has(String(link._id)));
   }
 
   // Context menu

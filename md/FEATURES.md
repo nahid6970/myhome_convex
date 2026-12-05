@@ -68,6 +68,15 @@
 
 ---
 
+## Bulk CSS Edit
+**Status:** ✅ Complete
+**Description:** In Edit mode (F1), select multiple link items with their checkboxes, then use the topbar's **Edit CSS** action to apply shared styling to all selected items.
+**Implementation:** The bulk editor sends only non-empty CSS fields to the existing `updateLink` mutation. Blank fields preserve each item's current value. Selection is cleared when Edit mode is turned off.
+**Files Involved:** `index.html`, `links-handler.js`, `style.css`
+**CSS Fields:** Text/icon color, content background, item background and hover color, font family and size, content and item dimensions, border color, and border radii.
+
+---
+
 ## Group Types
 **Status:** ✅ Complete
 **Description:** Three group display modes with different behaviors.

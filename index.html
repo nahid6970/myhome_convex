@@ -91,6 +91,11 @@
       <button id="settings-btn" title="Settings" onclick="document.getElementById('settings-panel').classList.toggle('hidden')" style="background:none;border:none;color:#fff;cursor:pointer;font-size:14px;padding:0;line-height:1;">⚙️</button>
     </div>
     <div class="top-center-controls" id="sidebar-buttons-container"></div>
+    <div id="bulk-edit-controls" class="bulk-edit-controls" style="display:none;">
+      <span id="bulk-selection-count">0 selected</span>
+      <button type="button" id="bulk-edit-open">Edit CSS</button>
+      <button type="button" id="bulk-selection-clear">Clear</button>
+    </div>
   </div>
 
   <!-- Settings Panel -->
@@ -480,6 +485,37 @@
           <input type="text" id="link-border-radius" placeholder="Inner Radius">
           <input type="text" id="link-title" placeholder="Tooltip">
           <button type="submit">Add</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bulk CSS Edit Popup -->
+    <div id="bulk-css-popup" class="popup-container hidden">
+      <div class="Menu">
+        <div class="popup-header"><h3>Bulk CSS Edit</h3><span class="close-button" onclick="document.getElementById('bulk-css-popup').classList.add('hidden')">&times;</span></div>
+        <p id="bulk-css-description" style="color:#bbb;font-size:12px;margin:0 0 8px;"></p>
+        <form id="bulk-css-form">
+          <p style="color:#999;font-size:11px;margin:0 0 8px;">Only filled fields are applied. Leave a field blank to keep each item's current value.</p>
+          <div class="compact-size-row">
+            <input type="text" data-bulk-css="color" placeholder="Text / Icon Color" class="color-input">
+            <input type="text" data-bulk-css="background_color" placeholder="Content Background" class="color-input">
+            <input type="text" data-bulk-css="li_bg_color" placeholder="Item Background" class="color-input">
+            <input type="text" data-bulk-css="li_hover_color" placeholder="Item Hover" class="color-input">
+          </div>
+          <div class="compact-size-row">
+            <input type="text" data-bulk-css="font_family" placeholder="Font Family">
+            <input type="text" data-bulk-css="font_size" placeholder="Font Size">
+            <input type="text" data-bulk-css="width" placeholder="Content Width">
+            <input type="text" data-bulk-css="height" placeholder="Content Height">
+          </div>
+          <div class="compact-size-row">
+            <input type="text" data-bulk-css="li_width" placeholder="Item Width">
+            <input type="text" data-bulk-css="li_height" placeholder="Item Height">
+            <input type="text" data-bulk-css="li_border_color" placeholder="Border Color" class="color-input">
+            <input type="text" data-bulk-css="li_border_radius" placeholder="Item Radius">
+          </div>
+          <input type="text" data-bulk-css="border_radius" placeholder="Content Radius">
+          <button type="submit">Apply to Selected</button>
         </form>
       </div>
     </div>
