@@ -17,6 +17,7 @@ All sessions recorded here — no archiving, full history in one place.
 - Link context-menu copies now appear directly after the source item in its group.
 - Kept the original pulsing green viewport frame as the Edit mode indicator.
 - Added a Group field to bulk CSS editing so selected links can be moved together.
+- Styled the group-picker dropdown scrollbar to match the visible, subdued scrollbar in group popups.
 
 **Files Modified:**
 - `index.html` - Bulk mode controls in the Edit Link popup.

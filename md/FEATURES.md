@@ -149,7 +149,7 @@
 
 ## Group Picker Dropdown
 **Status:** ✅ Complete
-**Description:** Dropdown button (▼) on group input fields to select from existing groups.
+**Description:** Dropdown button (▼) on group input fields to select from existing groups. Long group lists use a slim visible scrollbar.
 **Files Involved:** `links-handler.js`, `index.html`
 **Usage:** Click ▼ next to any Group input field
 
