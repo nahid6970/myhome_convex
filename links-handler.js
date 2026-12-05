@@ -27,6 +27,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'F1') {
     e.preventDefault();
     window.editMode = !window.editMode;
+    document.body.classList.toggle('edit-mode-active', window.editMode);
     document.body.classList.toggle('edit-mode-hover-controls', window.editMode);
     if (!window.editMode) {
       selectedLinkIds.clear();
