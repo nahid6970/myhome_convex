@@ -2,7 +2,7 @@ console.log('🔍 links-handler.js loaded!');
 
 let links = [];
 const selectedLinkIds = new Set();
-let lastSelectedLinkIndex = null;
+let lastSelectedLinkId = null;
 let bulkCssEditMode = false;
 let draggedElement = null;
 let duplicateInfoById = new Map();
@@ -30,7 +30,7 @@ document.addEventListener('keydown', (e) => {
     document.body.classList.toggle('edit-mode-hover-controls', window.editMode);
     if (!window.editMode) {
       selectedLinkIds.clear();
-      lastSelectedLinkIndex = null;
+      lastSelectedLinkId = null;
     }
     console.log('🔵 Edit mode toggled:', window.editMode);
 
@@ -1187,7 +1187,7 @@ function openBulkCssEditor() {
 document.getElementById('bulk-edit-open')?.addEventListener('click', openBulkCssEditor);
 document.getElementById('bulk-selection-clear')?.addEventListener('click', () => {
   selectedLinkIds.clear();
-  lastSelectedLinkIndex = null;
+  lastSelectedLinkId = null;
   renderLinks();
   updateBulkEditControls();
 });
@@ -2036,32 +2036,33 @@ function createLinkItem(link, index) {
     selectBox.addEventListener('change', () => {
       const shiftSelect = selectBox.dataset.shiftSelect === 'true';
       delete selectBox.dataset.shiftSelect;
-      if (shiftSelect && lastSelectedLinkIndex !== null) {
-        const anchorLink = links[lastSelectedLinkIndex];
-        const anchorGroup = anchorLink?.group || 'Ungrouped';
-        const targetGroup = link.group || 'Ungrouped';
+      if (shiftSelect && lastSelectedLinkId !== null) {
+        const popupRoot = selectBox.closest('#group_type_box-popup');
+        const selectionRoot = popupRoot?.querySelector('.popup-content-inner') || document.getElementById('links-container');
+        const visibleCheckboxes = Array.from(selectionRoot?.querySelectorAll('.bulk-select-checkbox[data-link-id]') || []);
+        const anchorPosition = visibleCheckboxes.findIndex(checkbox => checkbox.dataset.linkId === lastSelectedLinkId);
+        const targetPosition = visibleCheckboxes.indexOf(selectBox);
 
-        if (anchorLink && anchorGroup === targetGroup) {
-          const rangeStart = Math.min(lastSelectedLinkIndex, index);
-          const rangeEnd = Math.max(lastSelectedLinkIndex, index);
-          for (let rangeIndex = rangeStart; rangeIndex <= rangeEnd; rangeIndex += 1) {
-            const rangeLink = links[rangeIndex];
-            if (!rangeLink || rangeLink.is_separator || (rangeLink.group || 'Ungrouped') !== anchorGroup) continue;
-            if (selectBox.checked) selectedLinkIds.add(String(rangeLink._id));
-            else selectedLinkIds.delete(String(rangeLink._id));
+        if (anchorPosition >= 0 && targetPosition >= 0) {
+          const rangeStart = Math.min(anchorPosition, targetPosition);
+          const rangeEnd = Math.max(anchorPosition, targetPosition);
+          for (let rangePosition = rangeStart; rangePosition <= rangeEnd; rangePosition += 1) {
+            const rangeId = visibleCheckboxes[rangePosition].dataset.linkId;
+            if (selectBox.checked) selectedLinkIds.add(rangeId);
+            else selectedLinkIds.delete(rangeId);
           }
         } else {
-          // A range should not spill into a different group. Treat this as a new anchor.
+          // If the anchor is not in this visible list, start a new range here.
           if (selectBox.checked) selectedLinkIds.add(String(link._id));
           else selectedLinkIds.delete(String(link._id));
-          lastSelectedLinkIndex = index;
+          lastSelectedLinkId = String(link._id);
         }
       } else if (selectBox.checked) {
         selectedLinkIds.add(String(link._id));
-        lastSelectedLinkIndex = index;
+        lastSelectedLinkId = String(link._id);
       } else {
         selectedLinkIds.delete(String(link._id));
-        lastSelectedLinkIndex = index;
+        lastSelectedLinkId = String(link._id);
       }
       document.querySelectorAll('.bulk-select-checkbox[data-link-id]').forEach(checkbox => {
         const isSelected = selectedLinkIds.has(checkbox.dataset.linkId);
@@ -2762,8 +2763,13 @@ async function copyLink(link) {
   newLink.name = (newLink.name || '') + ' (Copy)';
 
   try {
-    await window.convexMutation("functions:addLink", newLink);
+    const copiedId = await window.convexMutation("functions:addLink", newLink);
     await loadLinks();
+    const sourceIndex = links.findIndex(item => String(item._id) === String(link._id));
+    const copiedIndex = links.findIndex(item => String(item._id) === String(copiedId));
+    if (sourceIndex >= 0 && copiedIndex >= 0 && copiedIndex !== sourceIndex + 1) {
+      await reorderLinks(copiedIndex, sourceIndex + 1);
+    }
     window.showNotification('Link copied!');
   } catch (error) {
     console.error('Error copying link:', error);
