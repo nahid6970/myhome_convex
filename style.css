@@ -523,14 +523,20 @@ body {
 }
 
 .bulk-edit-controls {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 1200;
   align-items: center;
   gap: 6px;
-  padding: 3px 7px;
+  padding: 7px 10px;
   color: #ffca66;
-  font-size: 11px;
-  background: #222;
-  border: 1px solid #555;
-  border-radius: 4px;
+  font-size: 12px;
+  background: rgba(24, 24, 24, 0.96);
+  border: 1px solid #ffca66;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
 }
 
 .bulk-edit-controls button {
