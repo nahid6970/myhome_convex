@@ -70,8 +70,8 @@
 
 ## Bulk CSS Edit
 **Status:** ✅ Complete
-**Description:** In Edit mode (F1), select multiple link items with their checkboxes, then use the topbar's **Edit CSS** action to apply shared styling to all selected items.
-**Implementation:** Bulk mode reuses the CSS customization fields in the Edit Link popup and sends only changed styling fields to the existing `updateLink` mutation. Blank fields preserve each item's current value. Auto Fit starts in a no-change state and can be set for all selected links; the format painter can paste copied styles into the bulk fields. Selection is cleared when Edit mode is turned off.
+**Description:** In Edit mode (F1), select multiple link items with their checkboxes, then use the floating **Edit CSS** toolbar to apply shared styling.
+**Implementation:** Bulk mode reuses the CSS customization fields in the Edit Link popup and sends only changed styling fields to the existing `updateLink` mutation. Blank fields preserve each item's current value. Auto Fit starts in a no-change state; its size can also be adjusted. The format painter can paste copied styles into the bulk fields. Selection is cleared when Edit mode is turned off.
 **Files Involved:** `index.html`, `links-handler.js`, `style.css`
 **CSS Fields:** Text/icon color, content background, item background and hover color, font family and size, content and item dimensions, border color, and border radii.
 

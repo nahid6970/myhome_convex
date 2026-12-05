@@ -453,6 +453,16 @@ body {
   /* Don't use flex: 1 in popup */
 }
 
+/* Keep tall box-group popups scrollable without showing a distracting scrollbar. */
+#group_type_box-popup .group_type_box {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#group_type_box-popup .group_type_box::-webkit-scrollbar {
+  display: none;
+}
+
 .group_type_box .popup-header {
   display: flex;
   justify-content: space-between;

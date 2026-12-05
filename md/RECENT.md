@@ -3,6 +3,23 @@ All sessions recorded here — no archiving, full history in one place.
 
 ---
 
+## [2026-12-05] - Multi-Select Bulk CSS Editing
+
+**What We Accomplished:**
+- Added link selection in Edit mode and a floating toolbar that remains available while scrolling.
+- Bulk CSS editing now reuses the Edit Link popup's styling controls and applies only fields that were changed.
+- Added Auto Fit and its scale control to bulk editing, with Auto Fit left unchanged until toggled.
+- Kept the format painter available in bulk mode so copied styles can be pasted into the fields for all selected links.
+- Improved the display of transparent color fields and removed the extra bulk-edit hint text.
+
+**Files Modified:**
+- `index.html` - Bulk mode controls in the Edit Link popup.
+- `links-handler.js` - Multi-select, bulk update, Auto Fit, and format painter behavior.
+- `style.css` - Floating selection toolbar and bulk popup layout.
+- `md/FEATURES.md` - Bulk CSS edit usage and behavior.
+
+---
+
 ## [2026-07-20] - Link Thumbnail UI Polish & Link Fallback Mechanism
 
 **What We Accomplished:**
