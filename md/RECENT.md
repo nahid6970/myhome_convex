@@ -11,10 +11,15 @@ All sessions recorded here — no archiving, full history in one place.
 - Added Auto Fit and its scale control to bulk editing, with Auto Fit left unchanged until toggled.
 - Kept the format painter available in bulk mode so copied styles can be pasted into the fields for all selected links.
 - Improved the display of transparent color fields and removed the extra bulk-edit hint text.
+- Shift-click now selects the visual range across groups on the main page, while ranges inside a group popup stay within that popup.
+- Edit/delete controls now appear on hover or focus, with the compact edit–select–delete arrangement.
+- Updated F1 to refresh an already-open group popup immediately, and restyled its scrollbar to stay visible but subtle.
+- Link context-menu copies now appear directly after the source item in its group.
 
 **Files Modified:**
 - `index.html` - Bulk mode controls in the Edit Link popup.
 - `links-handler.js` - Multi-select, bulk update, Auto Fit, and format painter behavior.
+- `convex/functions.ts` - Return the inserted ID from `addLink` so copies can be placed after their source.
 - `style.css` - Floating selection toolbar and bulk popup layout.
 - `md/FEATURES.md` - Bulk CSS edit usage and behavior.
 

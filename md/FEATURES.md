@@ -71,9 +71,17 @@
 ## Bulk CSS Edit
 **Status:** ✅ Complete
 **Description:** In Edit mode (F1), select multiple link items with their checkboxes, then use the floating **Edit CSS** toolbar to apply shared styling.
-**Implementation:** Bulk mode reuses the CSS customization fields in the Edit Link popup and sends only changed styling fields to the existing `updateLink` mutation. Blank fields preserve each item's current value. Auto Fit starts in a no-change state; its size can also be adjusted. The format painter can paste copied styles into the bulk fields. Selection is cleared when Edit mode is turned off.
+**Implementation:** Bulk mode reuses the CSS customization fields in the Edit Link popup and sends only changed styling fields to the existing `updateLink` mutation. Blank fields preserve each item's current value. Shift-click selects the visible range across groups on the main page; within a group popup it stays in that popup. Auto Fit starts in a no-change state; its size can also be adjusted. The format painter can paste copied styles into the bulk fields. Selection is cleared when Edit mode is turned off. Edit and delete controls appear on hover/focus or remain visible on selected items.
 **Files Involved:** `index.html`, `links-handler.js`, `style.css`
 **CSS Fields:** Text/icon color, content background, item background and hover color, font family and size, content and item dimensions, border color, and border radii.
+
+---
+
+## Duplicate Link Placement
+**Status:** ✅ Complete
+**Description:** The link context menu's **Copy** action inserts a copy directly after its source item in the same group.
+**Implementation:** The `addLink` mutation returns the new link ID; the client reorders the copy after its source using the existing link-order mutation.
+**Files Involved:** `convex/functions.ts`, `links-handler.js`
 
 ---
 
@@ -97,6 +105,7 @@
 - Click opens popup window
 - Styling: Horizontal Stack Colors section
 - Popup styling: Popup Colors section
+- Tall popup content uses a slim visible scrollbar; it remains scrollable
 
 **Files Involved:** `links-handler.js`, `style.css`, `index.html`
 
