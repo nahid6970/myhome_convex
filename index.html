@@ -489,43 +489,12 @@
       </div>
     </div>
 
-    <!-- Bulk CSS Edit Popup -->
-    <div id="bulk-css-popup" class="popup-container hidden">
-      <div class="Menu">
-        <div class="popup-header"><h3>Bulk CSS Edit</h3><span class="close-button" onclick="document.getElementById('bulk-css-popup').classList.add('hidden')">&times;</span></div>
-        <p id="bulk-css-description" style="color:#bbb;font-size:12px;margin:0 0 8px;"></p>
-        <form id="bulk-css-form">
-          <p style="color:#999;font-size:11px;margin:0 0 8px;">Only filled fields are applied. Leave a field blank to keep each item's current value.</p>
-          <div class="compact-size-row">
-            <input type="text" data-bulk-css="color" placeholder="Text / Icon Color" class="color-input">
-            <input type="text" data-bulk-css="background_color" placeholder="Content Background" class="color-input">
-            <input type="text" data-bulk-css="li_bg_color" placeholder="Item Background" class="color-input">
-            <input type="text" data-bulk-css="li_hover_color" placeholder="Item Hover" class="color-input">
-          </div>
-          <div class="compact-size-row">
-            <input type="text" data-bulk-css="font_family" placeholder="Font Family">
-            <input type="text" data-bulk-css="font_size" placeholder="Font Size">
-            <input type="text" data-bulk-css="width" placeholder="Content Width">
-            <input type="text" data-bulk-css="height" placeholder="Content Height">
-          </div>
-          <div class="compact-size-row">
-            <input type="text" data-bulk-css="li_width" placeholder="Item Width">
-            <input type="text" data-bulk-css="li_height" placeholder="Item Height">
-            <input type="text" data-bulk-css="li_border_color" placeholder="Border Color" class="color-input">
-            <input type="text" data-bulk-css="li_border_radius" placeholder="Item Radius">
-          </div>
-          <input type="text" data-bulk-css="border_radius" placeholder="Content Radius">
-          <button type="submit">Apply to Selected</button>
-        </form>
-      </div>
-    </div>
-
     <!-- Edit Link Popup -->
     <div id="edit-link-popup" class="popup-container hidden">
       <div class="Menu">
         <div class="popup-header">
           <div style="display: flex; align-items: center; gap: 6px;">
-            <h3>Edit Link</h3>
+            <h3 id="edit-link-popup-title">Edit Link</h3>
             <button type="button" id="format-capture-btn" onclick="window.formatPainter.capture()" title="Copy format from this item">📋</button>
             <button type="button" class="format-painter-btn" onclick="window.formatPainter.paste()" title="Paste format to this item">🎨</button>
           </div>
@@ -693,6 +662,8 @@
             <button type="button" class="reload-icon-btn" onclick="reloadLinkIcon('edit-urls-container', 'edit-link-img-src')" title="Reload Icon">🔄</button>
           </div>
           <textarea id="edit-link-svg-code" placeholder="SVG Code" style="display:none;"></textarea>
+          <div id="edit-link-css-customizations">
+          <p id="edit-link-bulk-hint" style="display:none;color:#bbb;font-size:12px;margin:0 0 8px;">These fields style the selected links, not their group layout. Filled fields apply to every selected link; blanks keep each link's current value.</p>
           <div class="compact-size-row">
             <input type="text" id="edit-link-width" placeholder="Width" style="flex: 1;">
             <input type="text" id="edit-link-height" placeholder="Height" style="flex: 1;">
@@ -714,6 +685,7 @@
             <input type="text" id="edit-link-li-border-radius" placeholder="Border Radius" style="flex: 1;">
           </div>
           <input type="text" id="edit-link-border-radius" placeholder="Inner Radius">
+          </div>
           <input type="text" id="edit-link-title" placeholder="Tooltip">
           <div class="reminder-summary-card">
             <div>
@@ -1018,6 +990,12 @@
       console.log('🎨 Applying color preview to:', input.id || input.placeholder, 'Value:', value);
 
       if (value) {
+        if (value.toLowerCase() === 'transparent') {
+          input.style.setProperty('background-color', '#2d2d2d', 'important');
+          input.style.setProperty('color', '#fff', 'important');
+          input.style.setProperty('border', '1px solid #555', 'important');
+          return;
+        }
         // Check if it's a valid color (hex, rgb, named color, etc.)
         const tempDiv = document.createElement('div');
         tempDiv.style.color = value;

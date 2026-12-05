@@ -552,6 +552,40 @@ body {
   border-color: #ffca66;
 }
 
+#edit-link-popup.bulk-css-edit-mode #edit-link-form > :not(#edit-link-css-customizations):not(button[type="submit"]) {
+  display: none !important;
+}
+
+#edit-link-popup.bulk-css-edit-mode #edit-link-css-customizations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#edit-link-popup.bulk-css-edit-mode .popup-header button {
+  display: none;
+}
+
+#edit-link-popup.bulk-css-edit-mode .Menu {
+  padding-left: 20px !important;
+}
+
+#edit-link-popup.bulk-css-edit-mode #edit-link-form > button[type="submit"],
+#edit-link-popup.bulk-css-edit-mode #edit-link-form > button[type="submit"]:hover,
+#edit-link-popup.bulk-css-edit-mode #edit-link-form > button[type="submit"]:active {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 12px !important;
+  margin: 4px 0 0 !important;
+  align-self: stretch;
+}
+
 .edit-buttons {
   display: none;
   gap: 5px;

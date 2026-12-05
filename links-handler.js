@@ -2,6 +2,7 @@ console.log('🔍 links-handler.js loaded!');
 
 let links = [];
 const selectedLinkIds = new Set();
+let bulkCssEditMode = false;
 let draggedElement = null;
 let duplicateInfoById = new Map();
 let currentReminderDraft = null;
@@ -1137,9 +1138,24 @@ function openBulkCssEditor() {
     window.showNotification('Select one or more links first.', 'info');
     return;
   }
-  document.querySelectorAll('#bulk-css-form [data-bulk-css]').forEach(input => { input.value = ''; });
-  document.getElementById('bulk-css-description').textContent = `Apply CSS customization to ${selected.length} selected item${selected.length === 1 ? '' : 's'}.`;
-  document.getElementById('bulk-css-popup').classList.remove('hidden');
+  bulkCssEditMode = true;
+  const popup = document.getElementById('edit-link-popup');
+  popup.classList.add('bulk-css-edit-mode');
+  document.getElementById('edit-link-form').noValidate = true;
+  document.getElementById('edit-link-popup-title').textContent = `Bulk CSS Edit (${selected.length})`;
+  document.getElementById('edit-link-bulk-hint').style.display = 'block';
+  document.querySelector('#edit-link-form button[type="submit"]').textContent = 'Apply to Selected';
+  [
+    'edit-link-width', 'edit-link-height', 'edit-link-li-width', 'edit-link-li-height',
+    'edit-link-color', 'edit-link-background-color', 'edit-link-li-bg-color', 'edit-link-li-hover-color',
+    'edit-link-font-family', 'edit-link-font-size', 'edit-link-li-border-color',
+    'edit-link-li-border-radius', 'edit-link-border-radius'
+  ].forEach(id => {
+    const input = document.getElementById(id);
+    input.value = '';
+    if (input.classList.contains('color-input') && typeof applyColorPreview === 'function') applyColorPreview(input);
+  });
+  popup.classList.remove('hidden');
 }
 
 document.getElementById('bulk-edit-open')?.addEventListener('click', openBulkCssEditor);
@@ -1147,36 +1163,6 @@ document.getElementById('bulk-selection-clear')?.addEventListener('click', () =>
   selectedLinkIds.clear();
   renderLinks();
   updateBulkEditControls();
-});
-
-document.getElementById('bulk-css-form')?.addEventListener('submit', async event => {
-  event.preventDefault();
-  const stylePatch = {};
-  document.querySelectorAll('#bulk-css-form [data-bulk-css]').forEach(input => {
-    const value = input.value.trim();
-    if (value) stylePatch[input.dataset.bulkCss] = value;
-  });
-  if (!Object.keys(stylePatch).length) {
-    window.showNotification('Enter at least one CSS value to apply.', 'info');
-    return;
-  }
-  const selected = links.filter(link => selectedLinkIds.has(String(link._id)) && !link.is_separator);
-  if (!selected.length) return;
-  try {
-    await Promise.all(selected.map(link => window.convexMutation('functions:updateLink', {
-      id: link._id,
-      urls: link.urls || [link.url].filter(Boolean),
-      url: link.url || (link.urls || [])[0] || '',
-      default_type: link.default_type || 'text',
-      ...stylePatch,
-    })));
-    document.getElementById('bulk-css-popup').classList.add('hidden');
-    await loadLinks();
-    window.showNotification(`CSS updated on ${selected.length} item${selected.length === 1 ? '' : 's'}!`, 'success');
-  } catch (error) {
-    console.error('Error applying bulk CSS:', error);
-    alert('Could not apply CSS to all selected items: ' + error.message);
-  }
 });
 
 async function checkAllYouTubeUpdates() {
@@ -2407,6 +2393,13 @@ document.getElementById('add-link-form').addEventListener('submit', async (e) =>
 
 // Edit link popup
 function openEditLinkPopup(link, index) {
+  bulkCssEditMode = false;
+  const editPopup = document.getElementById('edit-link-popup');
+  editPopup.classList.remove('bulk-css-edit-mode');
+  document.getElementById('edit-link-form').noValidate = false;
+  document.getElementById('edit-link-popup-title').textContent = 'Edit Link';
+  document.getElementById('edit-link-bulk-hint').style.display = 'none';
+  document.querySelector('#edit-link-form button[type="submit"]').textContent = 'Save';
   document.getElementById('edit-link-id').value = link._id;
   document.getElementById('edit-link-name').value = link.name || '';
   document.getElementById('edit-link-group').value = link.group || '';
@@ -2489,6 +2482,50 @@ document.getElementById('edit-link-click-tracking').addEventListener('change', (
 
 document.getElementById('edit-link-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+
+  if (bulkCssEditMode) {
+    const styleFields = {
+      width: 'edit-link-width',
+      height: 'edit-link-height',
+      li_width: 'edit-link-li-width',
+      li_height: 'edit-link-li-height',
+      color: 'edit-link-color',
+      background_color: 'edit-link-background-color',
+      li_bg_color: 'edit-link-li-bg-color',
+      li_hover_color: 'edit-link-li-hover-color',
+      font_family: 'edit-link-font-family',
+      font_size: 'edit-link-font-size',
+      li_border_color: 'edit-link-li-border-color',
+      li_border_radius: 'edit-link-li-border-radius',
+      border_radius: 'edit-link-border-radius',
+    };
+    const stylePatch = Object.fromEntries(Object.entries(styleFields)
+      .map(([field, id]) => [field, document.getElementById(id).value.trim()])
+      .filter(([, value]) => value));
+    if (!Object.keys(stylePatch).length) {
+      window.showNotification('Enter at least one CSS value to apply.', 'info');
+      return;
+    }
+    const selected = links.filter(link => selectedLinkIds.has(String(link._id)) && !link.is_separator);
+    try {
+      await Promise.all(selected.map(link => window.convexMutation('functions:updateLink', {
+        id: link._id,
+        urls: link.urls || [link.url].filter(Boolean),
+        url: link.url || (link.urls || [])[0] || '',
+        default_type: link.default_type || 'text',
+        ...stylePatch,
+      })));
+      bulkCssEditMode = false;
+      document.getElementById('edit-link-popup').classList.remove('bulk-css-edit-mode');
+      document.getElementById('edit-link-popup').classList.add('hidden');
+      await loadLinks();
+      window.showNotification(`CSS updated on ${selected.length} item${selected.length === 1 ? '' : 's'}!`, 'success');
+    } catch (error) {
+      console.error('Error applying bulk CSS:', error);
+      alert('Could not apply CSS to all selected items: ' + error.message);
+    }
+    return;
+  }
 
   const id = document.getElementById('edit-link-id').value;
   const urls = getAllUrls(true);
