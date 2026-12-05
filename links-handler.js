@@ -39,6 +39,10 @@ document.addEventListener('keydown', (e) => {
       detail: { isEditMode: window.editMode }
     }));
 
+    // Refresh an open group popup first so its edit controls appear without waiting
+    // for the full dashboard render or the asynchronous Convex reload.
+    refreshOpenPopup();
+
     // Re-render to show/hide edit buttons
     renderLinks();
     updateBulkEditControls();
