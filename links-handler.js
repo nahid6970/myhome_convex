@@ -2037,13 +2037,24 @@ function createLinkItem(link, index) {
       const shiftSelect = selectBox.dataset.shiftSelect === 'true';
       delete selectBox.dataset.shiftSelect;
       if (shiftSelect && lastSelectedLinkIndex !== null) {
-        const rangeStart = Math.min(lastSelectedLinkIndex, index);
-        const rangeEnd = Math.max(lastSelectedLinkIndex, index);
-        for (let rangeIndex = rangeStart; rangeIndex <= rangeEnd; rangeIndex += 1) {
-          const rangeLink = links[rangeIndex];
-          if (!rangeLink || rangeLink.is_separator) continue;
-          if (selectBox.checked) selectedLinkIds.add(String(rangeLink._id));
-          else selectedLinkIds.delete(String(rangeLink._id));
+        const anchorLink = links[lastSelectedLinkIndex];
+        const anchorGroup = anchorLink?.group || 'Ungrouped';
+        const targetGroup = link.group || 'Ungrouped';
+
+        if (anchorLink && anchorGroup === targetGroup) {
+          const rangeStart = Math.min(lastSelectedLinkIndex, index);
+          const rangeEnd = Math.max(lastSelectedLinkIndex, index);
+          for (let rangeIndex = rangeStart; rangeIndex <= rangeEnd; rangeIndex += 1) {
+            const rangeLink = links[rangeIndex];
+            if (!rangeLink || rangeLink.is_separator || (rangeLink.group || 'Ungrouped') !== anchorGroup) continue;
+            if (selectBox.checked) selectedLinkIds.add(String(rangeLink._id));
+            else selectedLinkIds.delete(String(rangeLink._id));
+          }
+        } else {
+          // A range should not spill into a different group. Treat this as a new anchor.
+          if (selectBox.checked) selectedLinkIds.add(String(link._id));
+          else selectedLinkIds.delete(String(link._id));
+          lastSelectedLinkIndex = index;
         }
       } else if (selectBox.checked) {
         selectedLinkIds.add(String(link._id));
