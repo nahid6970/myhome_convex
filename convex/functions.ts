@@ -149,7 +149,7 @@ export const addLink = mutation({
         data.li_auto_fit_scale = Math.max(1, defaultPercent) / 100;
       }
     }
-    await ctx.db.insert("links", data);
+    return await ctx.db.insert("links", data);
   },
 });
 
