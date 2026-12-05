@@ -15,6 +15,7 @@ All sessions recorded here — no archiving, full history in one place.
 - Edit/delete controls now appear on hover or focus, with the compact edit–select–delete arrangement.
 - Updated F1 to refresh an already-open group popup immediately, and restyled its scrollbar to stay visible but subtle.
 - Link context-menu copies now appear directly after the source item in its group.
+- Kept the original pulsing green viewport frame as the Edit mode indicator.
 
 **Files Modified:**
 - `index.html` - Bulk mode controls in the Edit Link popup.

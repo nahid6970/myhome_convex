@@ -77,6 +77,14 @@
 
 ---
 
+## Edit Mode
+**Status:** ✅ Complete
+**Description:** Press F1 to toggle link editing controls.
+**Implementation:** Edit mode shows a pulsing green frame around the viewport. Link edit/delete controls appear on hover or keyboard focus and stay visible on selected links. Toggling F1 while a group popup is open refreshes its controls immediately.
+**Files Involved:** `links-handler.js`, `style.css`
+
+---
+
 ## Duplicate Link Placement
 **Status:** ✅ Complete
 **Description:** The link context menu's **Copy** action inserts a copy directly after its source item in the same group.
