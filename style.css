@@ -453,14 +453,28 @@ body {
   /* Don't use flex: 1 in popup */
 }
 
-/* Keep tall box-group popups scrollable without showing a distracting scrollbar. */
+/* Keep the box-group popup scrollbar visible but visually subdued. */
 #group_type_box-popup .group_type_box {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #777 #25272b;
 }
 
 #group_type_box-popup .group_type_box::-webkit-scrollbar {
-  display: none;
+  width: 8px;
+}
+
+#group_type_box-popup .group_type_box::-webkit-scrollbar-track {
+  background: #25272b;
+}
+
+#group_type_box-popup .group_type_box::-webkit-scrollbar-thumb {
+  background: #777;
+  border: 2px solid #25272b;
+  border-radius: 8px;
+}
+
+#group_type_box-popup .group_type_box::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
 }
 
 .group_type_box .popup-header {
