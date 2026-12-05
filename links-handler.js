@@ -2,6 +2,7 @@ console.log('🔍 links-handler.js loaded!');
 
 let links = [];
 const selectedLinkIds = new Set();
+let lastSelectedLinkIndex = null;
 let bulkCssEditMode = false;
 let draggedElement = null;
 let duplicateInfoById = new Map();
@@ -27,7 +28,10 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     window.editMode = !window.editMode;
     document.body.classList.toggle('edit-mode-hover-controls', window.editMode);
-    if (!window.editMode) selectedLinkIds.clear();
+    if (!window.editMode) {
+      selectedLinkIds.clear();
+      lastSelectedLinkIndex = null;
+    }
     console.log('🔵 Edit mode toggled:', window.editMode);
 
     const container = document.querySelector('.flex-container2');
@@ -1183,6 +1187,7 @@ function openBulkCssEditor() {
 document.getElementById('bulk-edit-open')?.addEventListener('click', openBulkCssEditor);
 document.getElementById('bulk-selection-clear')?.addEventListener('click', () => {
   selectedLinkIds.clear();
+  lastSelectedLinkIndex = null;
   renderLinks();
   updateBulkEditControls();
 });
@@ -2022,12 +2027,36 @@ function createLinkItem(link, index) {
     selectBox.type = 'checkbox';
     selectBox.className = 'bulk-select-checkbox';
     selectBox.checked = selectedLinkIds.has(String(link._id));
+    selectBox.dataset.linkId = String(link._id);
     selectBox.setAttribute('aria-label', `Select ${link.name || link.text || 'link'} for bulk CSS edit`);
-    selectBox.addEventListener('click', event => event.stopPropagation());
+    selectBox.addEventListener('click', event => {
+      event.stopPropagation();
+      selectBox.dataset.shiftSelect = String(event.shiftKey);
+    });
     selectBox.addEventListener('change', () => {
-      if (selectBox.checked) selectedLinkIds.add(String(link._id));
-      else selectedLinkIds.delete(String(link._id));
-      li.classList.toggle('bulk-selected', selectBox.checked);
+      const shiftSelect = selectBox.dataset.shiftSelect === 'true';
+      delete selectBox.dataset.shiftSelect;
+      if (shiftSelect && lastSelectedLinkIndex !== null) {
+        const rangeStart = Math.min(lastSelectedLinkIndex, index);
+        const rangeEnd = Math.max(lastSelectedLinkIndex, index);
+        for (let rangeIndex = rangeStart; rangeIndex <= rangeEnd; rangeIndex += 1) {
+          const rangeLink = links[rangeIndex];
+          if (!rangeLink || rangeLink.is_separator) continue;
+          if (selectBox.checked) selectedLinkIds.add(String(rangeLink._id));
+          else selectedLinkIds.delete(String(rangeLink._id));
+        }
+      } else if (selectBox.checked) {
+        selectedLinkIds.add(String(link._id));
+        lastSelectedLinkIndex = index;
+      } else {
+        selectedLinkIds.delete(String(link._id));
+        lastSelectedLinkIndex = index;
+      }
+      document.querySelectorAll('.bulk-select-checkbox[data-link-id]').forEach(checkbox => {
+        const isSelected = selectedLinkIds.has(checkbox.dataset.linkId);
+        checkbox.checked = isSelected;
+        checkbox.closest('.link-item')?.classList.toggle('bulk-selected', isSelected);
+      });
       updateBulkEditControls();
     });
     selectLabel.appendChild(selectBox);
