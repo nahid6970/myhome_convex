@@ -26,6 +26,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'F1') {
     e.preventDefault();
     window.editMode = !window.editMode;
+    document.body.classList.toggle('edit-mode-hover-controls', window.editMode);
     if (!window.editMode) selectedLinkIds.clear();
     console.log('🔵 Edit mode toggled:', window.editMode);
 
@@ -2033,9 +2034,10 @@ function createLinkItem(link, index) {
     editControls.appendChild(selectLabel);
 
     const editBtn = document.createElement('button');
-    editBtn.className = 'edit-btn';
-    editBtn.innerHTML = '';
+    editBtn.className = 'edit-btn link-edit-action';
+    editBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 000-1.41l-2.51-2.51a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z" fill="currentColor"/></svg>';
     editBtn.title = 'Edit Link';
+    editBtn.setAttribute('aria-label', 'Edit Link');
     editBtn.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -2044,9 +2046,10 @@ function createLinkItem(link, index) {
     editControls.appendChild(editBtn);
 
     const delBtn = document.createElement('button');
-    delBtn.className = 'delete-btn';
-    delBtn.innerHTML = '';
+    delBtn.className = 'delete-btn link-delete-action';
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>';
     delBtn.title = 'Delete Link';
+    delBtn.setAttribute('aria-label', 'Delete Link');
     delBtn.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
