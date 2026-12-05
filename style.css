@@ -552,7 +552,7 @@ body {
   border-color: #ffca66;
 }
 
-#edit-link-popup.bulk-css-edit-mode #edit-link-form > :not(#edit-link-css-customizations):not(button[type="submit"]) {
+#edit-link-popup.bulk-css-edit-mode #edit-link-form > :not(#edit-link-css-customizations):not(.option-chip-row):not(#edit-link-li-auto-fit-scale-input):not(button[type="submit"]) {
   display: none !important;
 }
 
@@ -562,8 +562,29 @@ body {
   gap: 8px;
 }
 
-#edit-link-popup.bulk-css-edit-mode .popup-header button {
+#edit-link-popup.bulk-css-edit-mode #format-capture-btn {
   display: none;
+}
+
+#edit-link-popup.bulk-css-edit-mode .option-chip-row label:not(.bulk-auto-fit-option) {
+  display: none !important;
+}
+
+#edit-link-popup.bulk-css-edit-mode .option-chip-row {
+  display: flex;
+  margin: 2px 0;
+}
+
+#edit-link-popup.bulk-css-edit-mode #edit-link-li-auto-fit-scale-input {
+  display: flex !important;
+}
+
+#edit-link-popup.bulk-css-edit-mode .bulk-auto-fit-option {
+  display: flex !important;
+}
+
+#edit-link-popup.bulk-css-edit-mode #edit-link-li-auto-fit-scale-input {
+  margin: 0 0 4px;
 }
 
 #edit-link-popup.bulk-css-edit-mode .Menu {

@@ -1145,6 +1145,24 @@ function openBulkCssEditor() {
   document.getElementById('edit-link-popup-title').textContent = `Bulk CSS Edit (${selected.length})`;
   document.getElementById('edit-link-bulk-hint').style.display = 'block';
   document.querySelector('#edit-link-form button[type="submit"]').textContent = 'Apply to Selected';
+  const autoFitCheckbox = document.getElementById('edit-link-li-auto-fit');
+  const autoFitScaleRow = document.getElementById('edit-link-li-auto-fit-scale-input');
+  const autoFitScale = document.getElementById('edit-link-li-auto-fit-scale');
+  syncAutoFitScaleControls('edit-link');
+  autoFitCheckbox.checked = false;
+  autoFitCheckbox.indeterminate = true;
+  if (autoFitCheckbox.dataset.bulkModeBound !== 'true') {
+    autoFitCheckbox.addEventListener('change', () => {
+      if (!bulkCssEditMode) return;
+      if (autoFitCheckbox.checked) autoFitScaleRow.dataset.expanded = 'true';
+      setAutoFitScaleInputVisibility('edit-link');
+    });
+    autoFitCheckbox.dataset.bulkModeBound = 'true';
+  }
+  autoFitScaleRow.dataset.expanded = 'true';
+  autoFitScale.dataset.autoFitTouched = '';
+  autoFitScale.value = parseAutoFitScale(selected[0].li_auto_fit_scale).toFixed(2);
+  updateAutoFitScaleVisual(autoFitScale, document.getElementById('edit-link-li-auto-fit-scale-value'), parseAutoFitScale(autoFitScale.value));
   [
     'edit-link-width', 'edit-link-height', 'edit-link-li-width', 'edit-link-li-height',
     'edit-link-color', 'edit-link-background-color', 'edit-link-li-bg-color', 'edit-link-li-hover-color',
@@ -2429,6 +2447,7 @@ function openEditLinkPopup(link, index) {
   document.getElementById('edit-link-hidden').checked = link.hidden || false;
   document.getElementById('edit-link-start-new-line').checked = link.start_new_line || false;
   document.getElementById('edit-link-li-auto-fit').checked = link.li_auto_fit || false;
+  document.getElementById('edit-link-li-auto-fit').indeterminate = false;
   {
     const autoFitScale = parseAutoFitScale(link.li_auto_fit_scale);
     const range = document.getElementById('edit-link-li-auto-fit-scale');
@@ -2502,6 +2521,12 @@ document.getElementById('edit-link-form').addEventListener('submit', async (e) =
     const stylePatch = Object.fromEntries(Object.entries(styleFields)
       .map(([field, id]) => [field, document.getElementById(id).value.trim()])
       .filter(([, value]) => value));
+    const autoFitCheckbox = document.getElementById('edit-link-li-auto-fit');
+    const autoFitScale = document.getElementById('edit-link-li-auto-fit-scale');
+    if (!autoFitCheckbox.indeterminate) stylePatch.li_auto_fit = autoFitCheckbox.checked;
+    if (autoFitScale.dataset.autoFitTouched === 'true') {
+      stylePatch.li_auto_fit_scale = parseAutoFitScale(autoFitScale.value);
+    }
     if (!Object.keys(stylePatch).length) {
       window.showNotification('Enter at least one CSS value to apply.', 'info');
       return;
