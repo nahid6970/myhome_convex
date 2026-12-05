@@ -663,6 +663,10 @@
           </div>
           <textarea id="edit-link-svg-code" placeholder="SVG Code" style="display:none;"></textarea>
           <div id="edit-link-css-customizations">
+          <div id="edit-link-bulk-group-setting" class="group-input-container" style="display:none;">
+            <input type="text" id="bulk-edit-link-group" placeholder="Move selected links to group">
+            <button type="button" class="group-picker-btn" onclick="toggleGroupPicker(event, 'bulk-edit-link-group')" aria-label="Choose a group">▼</button>
+          </div>
           <div class="compact-size-row">
             <input type="text" id="edit-link-width" placeholder="Width" style="flex: 1;">
             <input type="text" id="edit-link-height" placeholder="Height" style="flex: 1;">

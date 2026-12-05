@@ -16,6 +16,7 @@ All sessions recorded here — no archiving, full history in one place.
 - Updated F1 to refresh an already-open group popup immediately, and restyled its scrollbar to stay visible but subtle.
 - Link context-menu copies now appear directly after the source item in its group.
 - Kept the original pulsing green viewport frame as the Edit mode indicator.
+- Added a Group field to bulk CSS editing so selected links can be moved together.
 
 **Files Modified:**
 - `index.html` - Bulk mode controls in the Edit Link popup.

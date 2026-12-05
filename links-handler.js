@@ -1154,6 +1154,7 @@ function openBulkCssEditor() {
   document.getElementById('edit-link-form').noValidate = true;
   document.getElementById('edit-link-popup-title').textContent = `Bulk CSS Edit (${selected.length})`;
   document.querySelector('#edit-link-form button[type="submit"]').textContent = 'Apply to Selected';
+  document.getElementById('bulk-edit-link-group').value = '';
   const autoFitCheckbox = document.getElementById('edit-link-li-auto-fit');
   const autoFitScaleRow = document.getElementById('edit-link-li-auto-fit-scale-input');
   const autoFitScale = document.getElementById('edit-link-li-auto-fit-scale');
@@ -2551,6 +2552,7 @@ document.getElementById('edit-link-form').addEventListener('submit', async (e) =
 
   if (bulkCssEditMode) {
     const styleFields = {
+      group: 'bulk-edit-link-group',
       width: 'edit-link-width',
       height: 'edit-link-height',
       li_width: 'edit-link-li-width',

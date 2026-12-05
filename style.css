@@ -620,6 +620,11 @@ body.edit-mode-active::after {
   gap: 8px;
 }
 
+#edit-link-popup.bulk-css-edit-mode #edit-link-bulk-group-setting {
+  display: flex !important;
+  width: 100%;
+}
+
 #edit-link-popup.bulk-css-edit-mode #format-capture-btn {
   display: none;
 }
