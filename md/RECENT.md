@@ -34,6 +34,7 @@ All sessions recorded here — no archiving, full history in one place.
 - Made the box-group popup header sticky so its title and close control remain visible while scrolling.
 - Separated the popup header from the scrolling item content and moved the scrollbar alongside the content.
 - Added a header plus button that opens Quick Add with the current group preselected.
+- Replaced both header signs with matching-size SVG controls: green for add, red for close, with white icons.
 
 **Files Modified:**
 - `index.html` - Added the popup header control.

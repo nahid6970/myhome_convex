@@ -549,29 +549,49 @@ body {
   color: #fff;
 }
 
-.group-popup-add-btn {
+.group-popup-icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
   flex: 0 0 32px;
-  border: 1px solid #69717b;
-  border-radius: 6px;
-  background: #3b4149;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: #fff;
-  font-size: 22px;
-  line-height: 1;
   cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.group-popup-icon-button svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.group-popup-add-btn {
+  background: #16a34a;
+}
+
+#group_type_box-popup .close-button.group-popup-icon-button {
+  background: #dc4c4c;
 }
 
 .group-popup-add-btn[hidden] {
   display: none;
 }
 
-.group-popup-add-btn:hover {
-  border-color: #4caf50;
-  background: #2d4935;
+#group_type_box-popup .group-popup-add-btn:hover {
+  background: #15803d;
+  transform: scale(1.06);
+  color: #fff;
+}
+
+#group_type_box-popup .close-button.group-popup-icon-button:hover {
+  background: #b91c1c;
+  transform: scale(1.06);
+  color: #fff;
 }
 
 .popup-content-inner {
