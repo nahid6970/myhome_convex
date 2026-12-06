@@ -172,9 +172,10 @@
           </div>
 
           <label for="edit-group-copy-style-from">Copy styling from</label>
-          <select id="edit-group-copy-style-from" style="width:100%; margin-bottom:8px;">
-            <option value="">Choose another group</option>
-          </select>
+          <div class="group-input-container" style="width:100%; margin-bottom:8px;">
+            <input type="text" id="edit-group-copy-style-from" placeholder="Search groups to copy styling" autocomplete="off">
+            <button type="button" class="group-picker-btn" onclick="toggleGroupPicker(event, 'edit-group-copy-style-from')" aria-label="Choose a group">▼</button>
+          </div>
 
           <!-- Group Type -->
           <div class="type-picker-block">

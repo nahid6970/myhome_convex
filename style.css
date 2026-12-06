@@ -1464,7 +1464,7 @@ details[open] summary {
 }
 
 .context-menu.list-layout::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 .context-menu.list-layout::-webkit-scrollbar-track {

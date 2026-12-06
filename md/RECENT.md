@@ -7,6 +7,7 @@ All sessions recorded here — no archiving, full history in one place.
 
 **What We Accomplished:**
 - Added a Copy styling from dropdown to Edit Group.
+- Made the source picker searchable using the group picker UI and slimmed its scrollbar.
 - Selecting a group copies its colors, borders, sizes, fonts, and popup styling into the current form for review before saving.
 - Kept group identity, layout type, and behavior settings unchanged.
 

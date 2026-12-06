@@ -111,7 +111,7 @@
 
 ## Copy Group Styling
 **Status:** ✅ Complete
-**Description:** The Edit Group settings include a dropdown to copy visual styling from another group into the current form.
+**Description:** The Edit Group settings include a searchable group picker to copy visual styling from another group into the current form.
 **Implementation:** Copies group colors, borders, dimensions, fonts, and popup appearance. The current group's name and behavior settings stay intact; the copied values apply when the form is saved.
 **Files Involved:** `index.html`, `links-handler.js`
 

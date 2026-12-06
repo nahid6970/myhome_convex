@@ -946,7 +946,8 @@ function getUniqueGroups() {
 
 function buildGroupPickerItems(input, query = '') {
   const normalizedQuery = query.trim().toLowerCase();
-  const groups = getUniqueGroups();
+  const excludedGroup = input.dataset.excludeGroup || '';
+  const groups = getUniqueGroups().filter(group => group !== excludedGroup);
   const filteredGroups = normalizedQuery
     ? groups.filter(group => group.toLowerCase().includes(normalizedQuery))
     : groups;
@@ -2897,17 +2898,9 @@ function openEditGroupPopup(groupName) {
   const groupLinks = links.filter(l => (l.group || 'Ungrouped') === groupName);
   const firstLink = groupLinks[0] || {};
 
-  const copyStyleSelect = document.getElementById('edit-group-copy-style-from');
-  copyStyleSelect.replaceChildren(copyStyleSelect.options[0]);
-  const otherGroupNames = [...new Set(links.map(link => link.group || 'Ungrouped'))]
-    .filter(name => name !== groupName)
-    .sort((a, b) => a.localeCompare(b));
-  otherGroupNames.forEach(name => {
-    const option = document.createElement('option');
-    option.value = name;
-    option.textContent = name;
-    copyStyleSelect.appendChild(option);
-  });
+  const copyStyleInput = document.getElementById('edit-group-copy-style-from');
+  copyStyleInput.value = '';
+  copyStyleInput.dataset.excludeGroup = groupName;
 
   document.getElementById('edit-group-original-name').value = groupName;
   document.getElementById('edit-group-name').value = groupName;
