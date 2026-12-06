@@ -3,6 +3,37 @@ All sessions recorded here — no archiving, full history in one place.
 
 ---
 
+## [2026-12-06] - Set Items Per Row for Normal Groups
+
+**What We Accomplished:**
+- Added an Items per row value to the normal group editor; `0` retains automatic wrapping.
+- Applied the limit to normal groups and kept item-level Start on New Line breaks working.
+- Saved the group setting in Convex and preserved it when the group list is reordered.
+
+**Files Modified:**
+- `index.html` - Added the group setting input.
+- `convex/schema.ts`, `convex/functions.ts` - Stored and validated `items_per_row`.
+- `links-handler.js` - Read, saved, and rendered the setting.
+- `md/FEATURES.md` - Documented the feature.
+
+---
+
+## [2026-12-06] - Append Moved Links to Destination Groups
+
+**What We Accomplished:**
+- Added stable per-group item ordering.
+- Moving a link to another group now places it after the existing items; bulk group changes append selected links too.
+- Kept link records and IDs intact during normal group moves.
+- Fixed client-side cache sorting to honor `item_order` instead of restoring creation-time order.
+
+**Files Modified:**
+- `convex/schema.ts` - Added optional per-group `item_order`.
+- `convex/functions.ts` - Sort and assign item order during moves and whole-list reorder operations.
+- `links-handler.js` - Exclude per-group order when creating a copy so copies can be placed after their source.
+- `md/FEATURES.md` - Documented append-on-move behavior.
+
+---
+
 ## [2026-12-05] - Multi-Select Bulk CSS Editing
 
 **What We Accomplished:**

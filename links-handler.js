@@ -136,7 +136,22 @@ function buildLinksSignature(linkItems) {
 }
 
 function applyLinksData(linkItems, options = {}) {
-  const sortedLinks = [...linkItems].sort((a, b) => (a._creationTime || 0) - (b._creationTime || 0));
+  const sortedLinks = [...linkItems].sort((a, b) => {
+    const groupOrderA = a.group_order ?? 0;
+    const groupOrderB = b.group_order ?? 0;
+    if (groupOrderA !== groupOrderB) return groupOrderA - groupOrderB;
+
+    const groupA = a.group || 'Ungrouped';
+    const groupB = b.group || 'Ungrouped';
+    if (groupA === groupB) {
+      if (a.item_order !== undefined && b.item_order !== undefined && a.item_order !== b.item_order) {
+        return a.item_order - b.item_order;
+      }
+      if (a.item_order !== undefined && b.item_order === undefined) return -1;
+      if (a.item_order === undefined && b.item_order !== undefined) return 1;
+    }
+    return (a._creationTime || 0) - (b._creationTime || 0);
+  });
   const nextSignature = buildLinksSignature(sortedLinks);
   const changed = nextSignature !== lastLinksSignature;
 
@@ -1613,6 +1628,13 @@ function createRegularGroup(groupName, items) {
   const displayStyle = firstLink.display_style || 'flex';
   if (displayStyle === 'list-item') div.classList.add('list-style');
 
+  const itemsPerRow = Number(firstLink.items_per_row) || 0;
+  const useItemsPerRow = !isBoxGroup && displayStyle !== 'list-item' && itemsPerRow > 0;
+  if (useItemsPerRow) {
+    ul.style.display = 'grid';
+    ul.style.gridTemplateColumns = `repeat(${itemsPerRow}, minmax(0, 1fr))`;
+  }
+
   // Apply regular group styling (Normal or Horizontal Stack)
   const bgColor = firstLink.top_bg_color || firstLink.horizontal_bg_color;
   const textColor = firstLink.top_text_color || firstLink.horizontal_text_color;
@@ -1645,16 +1667,22 @@ function createRegularGroup(groupName, items) {
     div.addEventListener("mouseleave", () => div.style.backgroundColor = bgColor || "#2d2d2d");
   }
 
+  let itemsInCurrentRow = 0;
   items.forEach(({ link, index }) => {
     // Add invisible line break before item if needed
     if (link.start_new_line) {
-      const lineBreak = document.createElement('div');
-      lineBreak.className = 'item-line-break';
-      ul.appendChild(lineBreak);
+      if (!useItemsPerRow || itemsInCurrentRow > 0) {
+        const lineBreak = document.createElement('div');
+        lineBreak.className = 'item-line-break';
+        if (useItemsPerRow) lineBreak.style.gridColumn = '1 / -1';
+        ul.appendChild(lineBreak);
+      }
+      itemsInCurrentRow = 0;
     }
 
     const item = createLinkItem(link, index);
     ul.appendChild(item);
+    if (useItemsPerRow) itemsInCurrentRow = (itemsInCurrentRow + 1) % itemsPerRow;
   });
 
   div.appendChild(ul);
@@ -2762,7 +2790,7 @@ async function deleteLink(id) {
 
 // Copy link
 async function copyLink(link) {
-  const { _id, _creationTime, ...newLink } = link;
+  const { _id, _creationTime, item_order, ...newLink } = link;
   newLink.name = (newLink.name || '') + ' (Copy)';
 
   try {
@@ -2791,7 +2819,7 @@ async function reorderLinks(fromIndex, toIndex) {
   // becomes items[0] (the source of truth for group styling/order). We fix this by copying
   // the canonical group props (from whichever item has the most set) to all group members.
   const GROUP_PROPS = ['collapsible','box_group','horizontal_stack','display_style',
-    'group_order','group_start_new_line','top_name','top_bg_color','top_text_color',
+    'items_per_row','group_order','group_start_new_line','top_name','top_bg_color','top_text_color',
     'top_border_color','top_hover_color','top_width','top_height','top_font_family',
     'top_font_size','popup_bg_color','popup_text_color','popup_border_color',
     'popup_border_radius','horizontal_bg_color','horizontal_text_color',
@@ -2842,6 +2870,7 @@ function openEditGroupPopup(groupName) {
   if (!origPwdVal) { origPwdVal = document.createElement('input'); origPwdVal.type = 'hidden'; origPwdVal.id = 'edit-group-original-password-value'; document.getElementById('edit-group-form').appendChild(origPwdVal); }
   origPwdVal.value = firstLink.group_password || '';
   document.getElementById('edit-group-group-start-new-line').checked = firstLink.group_start_new_line || false;
+  document.getElementById('edit-group-items-per-row').value = firstLink.items_per_row || 0;
 
   // Set group type radio
   const typeRadios = document.querySelectorAll('input[name="edit-group-type"]');
@@ -2891,6 +2920,7 @@ function updateGroupTypeSettings(type) {
   // Show all settings for all types
   document.getElementById('collapsible-settings').style.display = 'block';
   document.getElementById('horizontal-settings').style.display = 'block';
+  document.querySelector('.group-items-per-row-setting').style.display = type === 'horizontal' ? 'block' : 'none';
 }
 
 document.querySelectorAll('input[name="edit-group-type"]').forEach(radio => {
@@ -2948,6 +2978,7 @@ document.getElementById('edit-group-form').addEventListener('submit', async (e) 
     password_protect: document.getElementById('edit-group-password-protect').checked,
     group_password: document.getElementById('edit-group-password-value')?.value || undefined,
     group_start_new_line: document.getElementById('edit-group-group-start-new-line').checked,
+    items_per_row: Math.max(0, Math.min(50, Math.floor(Number(document.getElementById('edit-group-items-per-row').value) || 0))),
     top_name: document.getElementById('edit-group-top-name').value,
     top_bg_color: document.getElementById('edit-group-top-bg-color').value,
     top_text_color: document.getElementById('edit-group-top-text-color').value,

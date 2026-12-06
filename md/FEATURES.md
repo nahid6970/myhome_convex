@@ -93,6 +93,22 @@
 
 ---
 
+## Move Link to Another Group
+**Status:** ✅ Complete
+**Description:** Changing a link's group places it at the end of the destination group. Bulk group changes append the selected links after the existing items as well.
+**Implementation:** Optional `item_order` values preserve each group's item sequence. A move assigns the destination group's next order value without recreating link records.
+**Files Involved:** `convex/schema.ts`, `convex/functions.ts`, `links-handler.js`
+
+---
+
+## Items Per Row for Normal Groups
+**Status:** ✅ Complete
+**Description:** Normal group settings can limit the number of link items on each row. `0` keeps automatic wrapping, and item-level **Start on New Line** breaks continue to work.
+**Implementation:** Optional `items_per_row` group data configures a CSS grid for regular groups.
+**Files Involved:** `index.html`, `convex/schema.ts`, `convex/functions.ts`, `links-handler.js`
+
+---
+
 ## Group Types
 **Status:** ✅ Complete
 **Description:** Three group display modes with different behaviors.

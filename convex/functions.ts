@@ -41,11 +41,21 @@ export const getLinks = query({
   args: {},
   handler: async (ctx) => {
     const links = await ctx.db.query("links").collect();
-    // Sort by group_order (asc), then by _creationTime (asc)
+    // Keep group order first, then use each group's stable item order.
     return links.sort((a, b) => {
       const orderA = a.group_order ?? 0;
       const orderB = b.group_order ?? 0;
       if (orderA !== orderB) return orderA - orderB;
+
+      const groupA = a.group || "Ungrouped";
+      const groupB = b.group || "Ungrouped";
+      if (groupA === groupB) {
+        if (a.item_order !== undefined && b.item_order !== undefined && a.item_order !== b.item_order) {
+          return a.item_order - b.item_order;
+        }
+        if (a.item_order !== undefined && b.item_order === undefined) return -1;
+        if (a.item_order === undefined && b.item_order !== undefined) return 1;
+      }
       return a._creationTime - b._creationTime;
     });
   },
@@ -84,7 +94,9 @@ export const addLink = mutation({
     collapsible: v.optional(v.boolean()),
     box_group: v.optional(v.boolean()),
     group_order: v.optional(v.number()),
+    item_order: v.optional(v.number()),
     display_style: v.optional(v.string()),
+    items_per_row: v.optional(v.number()),
     horizontal_stack: v.optional(v.boolean()),
     password_protect: v.optional(v.boolean()),
     group_password: v.optional(v.string()),
@@ -186,7 +198,9 @@ export const updateLink = mutation({
     collapsible: v.optional(v.boolean()),
     box_group: v.optional(v.boolean()),
     group_order: v.optional(v.number()),
+    item_order: v.optional(v.number()),
     display_style: v.optional(v.string()),
+    items_per_row: v.optional(v.number()),
     horizontal_stack: v.optional(v.boolean()),
     password_protect: v.optional(v.boolean()),
     group_password: v.optional(v.string()),
@@ -234,6 +248,33 @@ export const updateLink = mutation({
   },
   handler: async (ctx, args) => {
     const { id, ...data } = args;
+    const existing = await ctx.db.get(id);
+    const groupChanged = existing
+      && Object.prototype.hasOwnProperty.call(args, "group")
+      && (existing.group || "Ungrouped") !== (args.group || "Ungrouped");
+
+    if (groupChanged) {
+      const targetGroup = args.group || "Ungrouped";
+      const targetItems = (await ctx.db.query("links").collect())
+        .filter((link) => link._id !== id && (link.group || "Ungrouped") === targetGroup)
+        .sort((a, b) => {
+          if (a.item_order !== undefined && b.item_order !== undefined && a.item_order !== b.item_order) {
+            return a.item_order - b.item_order;
+          }
+          if (a.item_order !== undefined && b.item_order === undefined) return -1;
+          if (a.item_order === undefined && b.item_order !== undefined) return 1;
+          return a._creationTime - b._creationTime;
+        });
+
+      for (let index = 0; index < targetItems.length; index += 1) {
+        await ctx.db.patch(targetItems[index]._id, { item_order: index });
+      }
+      data.item_order = targetItems.length;
+      if (targetItems[0]?.group_order !== undefined) {
+        data.group_order = targetItems[0].group_order;
+      }
+    }
+
     await ctx.db.patch(id, data);
   },
 });
@@ -289,10 +330,14 @@ export const updateAllLinks = mutation({
       await ctx.db.delete(link._id);
     }
     
-    // Insert new links without _id and _creationTime fields
+    // Rebuild each group's item order from the supplied order before inserting.
+    const nextItemOrderByGroup = new Map<string, number>();
     for (const link of args.links) {
       const { _id, _creationTime, ...data } = link;
-      await ctx.db.insert("links", data);
+      const group = link.group || "Ungrouped";
+      const itemOrder = nextItemOrderByGroup.get(group) ?? 0;
+      nextItemOrderByGroup.set(group, itemOrder + 1);
+      await ctx.db.insert("links", { ...data, item_order: itemOrder });
     }
   },
 });
