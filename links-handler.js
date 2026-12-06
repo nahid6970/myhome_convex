@@ -918,7 +918,9 @@ function refreshOpenPopup() {
   renderDisplayName(popupTitle, displayName);
 
   // Apply group styling to popup
+  popupBox.querySelector('.group-popup-add-btn').hidden = !firstLink.box_group;
   if (firstLink.popup_bg_color) popupBox.style.backgroundColor = firstLink.popup_bg_color;
+  popupBox.querySelector('.popup-header').style.backgroundColor = firstLink.popup_bg_color || '#31343a';
   if (firstLink.popup_text_color) popupBox.style.color = firstLink.popup_text_color;
   if (firstLink.popup_border_color) popupBox.style.borderColor = firstLink.popup_border_color;
   if (firstLink.popup_border_radius) popupBox.style.borderRadius = firstLink.popup_border_radius;
@@ -1425,6 +1427,7 @@ function createCollapsibleGroup(groupName, items) {
         renderDisplayName(popupTitle, displayName);
         popupTitle.dataset.groupName = groupName;
       }
+      popupBox.querySelector('.group-popup-add-btn').hidden = true;
 
       // Clone all link items into popup
       items.forEach(({ link, index }) => {
@@ -1441,6 +1444,7 @@ function createCollapsibleGroup(groupName, items) {
 
       // Apply group styling to popup
       if (firstLink.popup_bg_color) popupBox.style.backgroundColor = firstLink.popup_bg_color;
+      popupBox.querySelector('.popup-header').style.backgroundColor = firstLink.popup_bg_color || '#31343a';
       if (firstLink.popup_text_color) popupBox.style.color = firstLink.popup_text_color;
       if (firstLink.popup_border_color) popupBox.style.borderColor = firstLink.popup_border_color;
       if (firstLink.popup_border_radius) popupBox.style.borderRadius = firstLink.popup_border_radius;
@@ -1561,6 +1565,7 @@ function createRegularGroup(groupName, items) {
         renderDisplayName(popupTitle, displayName);
         popupTitle.dataset.groupName = groupName;
       }
+      popupBox.querySelector('.group-popup-add-btn').hidden = false;
 
       items.forEach(({ link, index }) => {
         // Add invisible line break before item if needed
@@ -1575,6 +1580,7 @@ function createRegularGroup(groupName, items) {
       });
 
       if (firstLink.popup_bg_color) popupBox.style.backgroundColor = firstLink.popup_bg_color;
+      popupBox.querySelector('.popup-header').style.backgroundColor = firstLink.popup_bg_color || '#31343a';
       if (firstLink.popup_text_color) popupBox.style.color = firstLink.popup_text_color;
       if (firstLink.popup_border_color) popupBox.style.borderColor = firstLink.popup_border_color;
       if (firstLink.popup_border_radius) popupBox.style.borderRadius = firstLink.popup_border_radius;
@@ -2249,21 +2255,26 @@ function renderDisplayName(element, name) {
 }
 
 // Add link popup
-function showAddLinkPopup() {
+function showAddLinkPopup(groupName = '') {
   document.getElementById('quick-add-link-popup').classList.remove('hidden');
   document.getElementById('quick-add-link-form').reset();
 
   // Restore last used group
   const lastGroup = localStorage.getItem('lastUsedGroup');
-  if (lastGroup) {
-    document.getElementById('quick-link-group').value = lastGroup;
-  }
+  const groupInput = document.getElementById('quick-link-group');
+  groupInput.value = groupName || lastGroup || '';
 
   // Focus on URL input
   setTimeout(() => {
     document.getElementById('quick-link-url').focus();
   }, 100);
 }
+
+window.addItemToOpenGroup = function (event) {
+  event.stopPropagation();
+  const groupName = document.querySelector('#group_type_box-popup .popup-header h3')?.dataset.groupName;
+  if (groupName) showAddLinkPopup(groupName);
+};
 
 // Add separator function
 async function addSeparator(groupName) {

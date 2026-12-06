@@ -499,38 +499,79 @@ body {
 
 /* Keep the box-group popup scrollbar visible but visually subdued. */
 #group_type_box-popup .group_type_box {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+#group_type_box-popup .popup-content-inner {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 20px 20px;
+  overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #777 #25272b;
 }
 
-#group_type_box-popup .group_type_box::-webkit-scrollbar {
+#group_type_box-popup .popup-content-inner::-webkit-scrollbar {
   width: 8px;
 }
 
-#group_type_box-popup .group_type_box::-webkit-scrollbar-track {
+#group_type_box-popup .popup-content-inner::-webkit-scrollbar-track {
   background: #25272b;
 }
 
-#group_type_box-popup .group_type_box::-webkit-scrollbar-thumb {
+#group_type_box-popup .popup-content-inner::-webkit-scrollbar-thumb {
   background: #777;
   border: 2px solid #25272b;
   border-radius: 8px;
 }
 
-#group_type_box-popup .group_type_box::-webkit-scrollbar-thumb:hover {
+#group_type_box-popup .popup-content-inner::-webkit-scrollbar-thumb:hover {
   background: #aaa;
 }
 
 .group_type_box .popup-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  margin-bottom: 15px;
+  gap: 12px;
+  flex: 0 0 auto;
+  margin: 0 0 15px;
+  padding: 16px 20px;
+  background: #31343a;
 }
 
 .group_type_box .popup-header h3 {
+  flex: 1;
   margin: 0;
   color: #fff;
+}
+
+.group-popup-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 1px solid #69717b;
+  border-radius: 6px;
+  background: #3b4149;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.group-popup-add-btn[hidden] {
+  display: none;
+}
+
+.group-popup-add-btn:hover {
+  border-color: #4caf50;
+  background: #2d4935;
 }
 
 .popup-content-inner {
@@ -549,6 +590,18 @@ body {
     min-width: 200px;
     max-width: 95vw;
     padding: 15px;
+  }
+
+  #group_type_box-popup .group_type_box {
+    padding: 0;
+  }
+
+  #group_type_box-popup .group_type_box .popup-header {
+    padding: 14px 15px;
+  }
+
+  #group_type_box-popup .popup-content-inner {
+    padding: 0 15px 15px;
   }
 
   .popup-content-inner {

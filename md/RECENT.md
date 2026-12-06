@@ -3,6 +3,20 @@ All sessions recorded here — no archiving, full history in one place.
 
 ---
 
+## [2026-12-06] - Keep Group Popup Header Visible and Add Group Items
+
+**What We Accomplished:**
+- Made the box-group popup header sticky so its title and close control remain visible while scrolling.
+- Separated the popup header from the scrolling item content and moved the scrollbar alongside the content.
+- Added a header plus button that opens Quick Add with the current group preselected.
+
+**Files Modified:**
+- `index.html` - Added the popup header control.
+- `style.css` - Made the header sticky and styled the add button.
+- `links-handler.js` - Opened Quick Add prefilled with the active group.
+
+---
+
 ## [2026-12-06] - Move Topbar Controls into a Left Sidebar
 
 **What We Accomplished:**
