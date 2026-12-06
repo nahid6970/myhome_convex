@@ -593,6 +593,10 @@ body {
   display: none;
 }
 
+.group-popup-add-btn:not([hidden]) {
+  margin-right: -8px;
+}
+
 #group_type_box-popup .group-popup-add-btn:hover {
   transform: scale(1.12);
 }
