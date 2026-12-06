@@ -40,7 +40,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
   </style>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 
 <body>
@@ -1159,6 +1159,43 @@
       button.style.top = Math.round(inputRect.top - parentRect.top + (inputRect.height - 24) / 2) + 'px';
     }
 
+    function colorFieldRole(input) {
+      var descriptor = ((input.id || '') + ' ' + (input.placeholder || '')).toLowerCase();
+      if (descriptor.includes('hover')) return { label: 'Hover color', icon: '<path d="M4 3.5 19.5 12l-6.2 1.1-3.1 5.4L4 3.5Z"/><path d="m13.3 13.1 4.1 5.1"/>' };
+      if (descriptor.includes('border')) return { label: 'Border color', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7 7h10v10H7z"/>' };
+      if (descriptor.includes('text') || descriptor.includes('font') || descriptor.includes('color')) return { label: 'Foreground color', icon: '<path d="m7 19 5-14 5 14M9 14h6"/>' };
+      if (descriptor.includes('background') || descriptor.includes('bg')) return { label: 'Background color', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M5 15c3-4 5 3 8-1s5 0 6 1v4H5z" fill="currentColor" stroke="none"/>' };
+      return { label: 'Color', icon: '<circle cx="12" cy="12" r="8"/><path d="M8.5 12h.01M12 8.5h.01M15.5 12h.01M12 15.5h.01" stroke-width="2.5"/>' };
+    }
+
+    function addColorRoleIcon(input) {
+      if (input._colorRoleIcon) {
+        positionColorRoleIcon(input, input._colorRoleIcon);
+        return;
+      }
+      var parent = input.parentElement;
+      if (!parent) return;
+      var role = colorFieldRole(input);
+      var icon = document.createElement('span');
+      icon.className = 'color-field-role-icon';
+      icon.title = role.label;
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + role.icon + '</svg>';
+      parent.appendChild(icon);
+      input._colorRoleIcon = icon;
+      positionColorRoleIcon(input, icon);
+    }
+
+    function positionColorRoleIcon(input, icon) {
+      var parent = input.parentElement;
+      if (!parent) return;
+      if (window.getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+      var parentRect = parent.getBoundingClientRect();
+      var inputRect = input.getBoundingClientRect();
+      icon.style.left = Math.round(inputRect.left - parentRect.left + 8) + 'px';
+      icon.style.top = Math.round(inputRect.top - parentRect.top + (inputRect.height - 18) / 2) + 'px';
+    }
+
     function addColorPickerButton(input) {
       if (input._colorPickerButton) {
         positionColorPickerButton(input, input._colorPickerButton);
@@ -1193,8 +1230,10 @@
         if (isColorField(input)) {
           console.log('✅ Found color field:', input.id || input.placeholder);
           input.classList.add('color-input');
+          input.style.paddingLeft = '32px';
           input.style.paddingRight = '34px';
           input.title = 'Type a color value or click the palette button to choose one';
+          addColorRoleIcon(input);
           addColorPickerButton(input);
           applyColorPreview(input);
 
@@ -1229,6 +1268,7 @@
       window.addEventListener('resize', function() {
         document.querySelectorAll('input.color-input').forEach(function(input) {
           if (input._colorPickerButton) positionColorPickerButton(input, input._colorPickerButton);
+          if (input._colorRoleIcon) positionColorRoleIcon(input, input._colorRoleIcon);
         });
       });
 

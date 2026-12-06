@@ -1229,7 +1229,26 @@ button[type="button"]:hover {
 }
 
 .color-input {
+  padding-left: 32px !important;
   padding-right: 34px !important;
+}
+
+.color-field-role-icon {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: #b8c2cf;
+  pointer-events: none;
+}
+
+.color-field-role-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 
 button.color-picker-trigger {
