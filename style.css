@@ -104,6 +104,17 @@ body {
   width: 100%;
 }
 
+#edit-group-items-per-row {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+#edit-group-items-per-row::-webkit-inner-spin-button,
+#edit-group-items-per-row::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
 /* Link Groups */
 .link-group {
   background: #2d2d2d;
