@@ -1089,6 +1089,39 @@ button[type="button"]:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  align-items: center;
+}
+
+.group-items-per-row-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 5px 10px;
+  border: 1px solid #50555d;
+  border-radius: 10px;
+  background: #24282e;
+  color: #dbe2ea;
+}
+
+.group-items-per-row-setting svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.group-items-per-row-setting input {
+  box-sizing: border-box;
+  width: 48px;
+  height: 28px;
+  padding: 3px 5px;
+  border: 1px solid #50555d;
+  border-radius: 5px;
+  background: #17191d;
+  color: #f1f3f5;
+  text-align: center;
 }
 
 .option-chip {

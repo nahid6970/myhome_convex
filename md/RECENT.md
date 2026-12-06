@@ -22,6 +22,7 @@ All sessions recorded here — no archiving, full history in one place.
 
 **What We Accomplished:**
 - Added an Items per row value to the normal group editor; `0` retains automatic wrapping.
+- Placed the setting on the same row as Password and New Line.
 - Applied the limit to normal groups and kept item-level Start on New Line breaks working.
 - Saved the group setting in Convex and preserved it when the group list is reordered.
 

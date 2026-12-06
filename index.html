@@ -224,13 +224,12 @@
             </div>
           </div>
 
-          <div class="group-items-per-row-setting">
-            <label for="edit-group-items-per-row">Items per row</label>
-            <input type="number" id="edit-group-items-per-row" min="0" max="50" step="1" placeholder="0 = automatic wrapping">
-          </div>
-
           <!-- Options -->
           <div class="option-chip-row">
+            <div class="group-items-per-row-setting" title="Items per row (0 = automatic wrapping)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v6H3zm7 0h5v6h-5zm7 0h4v6h-4zM3 14h5v6H3zm7 0h5v6h-5zm7 0h4v6h-4z" fill="currentColor"/></svg>
+              <input type="number" id="edit-group-items-per-row" min="0" max="50" step="1" placeholder="0" aria-label="Items per row (0 = automatic wrapping)">
+            </div>
             <label class="option-chip">
               <input type="checkbox" id="edit-group-password-protect">
               <span class="option-chip-body">
