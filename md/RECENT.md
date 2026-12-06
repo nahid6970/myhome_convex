@@ -3,6 +3,18 @@ All sessions recorded here — no archiving, full history in one place.
 
 ---
 
+## [2026-12-06] - Add Inline Color Picker Controls
+
+**What We Accomplished:**
+- Added an inline palette button to every color field to open the native color picker.
+- Picker selections update the existing text value and live preview.
+
+**Files Modified:**
+- `index.html`, `style.css` - Added inline picker buttons and native picker behavior.
+- `md/FEATURES.md` - Updated color field documentation.
+
+---
+
 ## [2026-12-06] - Make Group Content Centering Optional
 
 **What We Accomplished:**
@@ -34,7 +46,7 @@ All sessions recorded here — no archiving, full history in one place.
 - Made the box-group popup header sticky so its title and close control remain visible while scrolling.
 - Separated the popup header from the scrolling item content and moved the scrollbar alongside the content.
 - Added a header plus button that opens Quick Add with the current group preselected.
-- Styled the add and close controls as small green and red dots with no symbols.
+- Styled the add and close controls as small blue and red dots with no symbols.
 
 **Files Modified:**
 - `index.html` - Added the popup header control.

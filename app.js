@@ -149,6 +149,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   console.log('🚀 Initializing Convex app...');
   console.log('Convex client:', window.convexClient);
   console.log('API:', window.api);
+
+  // Add color picker controls before any async data loading can delay the UI setup.
+  setupColorPreview();
   
   // Setup edit mode toggle button
   const toggleBtn = document.getElementById('edit-mode-toggle');
@@ -200,7 +203,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.error('❌ Error during initialization:', error);
   }
   
-  setupColorPreview();
 });
 
 // Color preview system
@@ -225,7 +227,7 @@ function setupColorPreview() {
   };
   
   applyToExisting();
-  
+
   // Re-apply when popups are opened
   const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
@@ -240,6 +242,104 @@ function setupColorPreview() {
   
   document.querySelectorAll('.popup-container').forEach(popup => {
     observer.observe(popup, { attributes: true });
+  });
+}
+
+let sharedColorPicker = null;
+let activeColorField = null;
+
+function setupInlineColorPickers(container) {
+  if (!sharedColorPicker) {
+    sharedColorPicker = document.createElement('input');
+    sharedColorPicker.type = 'color';
+    sharedColorPicker.tabIndex = -1;
+    sharedColorPicker.setAttribute('aria-hidden', 'true');
+    Object.assign(sharedColorPicker.style, {
+      position: 'fixed',
+      left: '0',
+      top: '0',
+      width: '1px',
+      height: '1px',
+      padding: '0',
+      border: '0',
+      opacity: '0',
+      pointerEvents: 'none',
+      zIndex: '-1'
+    });
+    sharedColorPicker.addEventListener('input', () => {
+      if (!activeColorField?.isConnected) return;
+      activeColorField.value = sharedColorPicker.value;
+      activeColorField.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    sharedColorPicker.addEventListener('change', () => {
+      if (activeColorField?.isConnected) activeColorField.focus({ preventScroll: true });
+    });
+    document.body.appendChild(sharedColorPicker);
+  }
+  const picker = sharedColorPicker;
+
+  function isColorField(input) {
+    if (!(input instanceof HTMLInputElement) || input.type !== 'text') return false;
+    return input.classList.contains('color-input')
+      || /color|bg|hover/i.test(`${input.id} ${input.placeholder} ${input.name || ''}`);
+  }
+
+  function getPickerColor(value) {
+    if (!value || value.trim().toLowerCase() === 'transparent') return '#000000';
+
+    const probe = document.createElement('span');
+    probe.style.color = value.trim();
+    document.body.appendChild(probe);
+    const rgb = getComputedStyle(probe).color;
+    probe.remove();
+
+    const channels = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+    if (!channels) return '#000000';
+    return `#${channels.slice(1, 4).map(channel => Number(channel).toString(16).padStart(2, '0')).join('')}`;
+  }
+
+  function openPickerFor(input) {
+    activeColorField = input;
+    picker.value = getPickerColor(input.value);
+    input.focus({ preventScroll: true });
+    try {
+      if (typeof picker.showPicker === 'function') picker.showPicker();
+      else picker.click();
+    } catch (error) {
+      picker.click();
+    }
+  }
+
+  const fields = [];
+  if (container.matches?.('input[type="text"]')) fields.push(container);
+  fields.push(...container.querySelectorAll('input[type="text"]'));
+  fields.forEach(input => {
+    if (!isColorField(input) || input.closest('.color-picker-field')) return;
+
+    const wrapper = document.createElement('span');
+    wrapper.className = 'color-picker-field';
+    wrapper.style.flex = input.style.flex || '1 1 auto';
+    wrapper.style.width = '100%';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    input.style.flex = '1 1 auto';
+    input.style.width = '100%';
+    input.style.minWidth = '0';
+    input.style.paddingRight = '30px';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'color-picker-trigger';
+    button.title = 'Choose a color';
+    button.setAttribute('aria-label', `Choose a color for ${input.getAttribute('aria-label') || input.placeholder || input.name || 'this field'}`);
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.8-4.2 1 1 0 0 1 .7-1.8H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9ZM7.5 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm2-4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" fill="currentColor"/></svg>';
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openPickerFor(input);
+    });
+    wrapper.appendChild(button);
   });
 }
 

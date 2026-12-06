@@ -1228,6 +1228,53 @@ button[type="button"]:hover {
   align-items: center;
 }
 
+.color-picker-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.color-picker-field button.color-picker-trigger,
+.color-picker-field button.color-picker-trigger:hover,
+.color-picker-field button.color-picker-trigger:focus-visible {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 4px;
+  transform: translateY(-50%);
+  border: 1px solid #697481;
+  border-radius: 5px;
+  background: #343a40;
+  color: #f1f5f9;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.color-picker-field button.color-picker-trigger:hover {
+  border-color: #60a5fa;
+  background: #2563eb;
+  color: #fff;
+}
+
+.color-picker-field button.color-picker-trigger:focus-visible {
+  outline: 2px solid #7cc8ff;
+  outline-offset: 1px;
+}
+
+.color-picker-trigger svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
 .group-items-per-row-setting {
   display: inline-flex;
   align-items: center;

@@ -40,7 +40,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
   </style>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -950,7 +950,7 @@
   <script src="sidebar-handler.js?v=4"></script>
 
   <!-- Then load app.js as module which will initialize everything -->
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 
 
 
@@ -1095,14 +1095,96 @@
       );
     }
 
+    var myhomeColorPicker = null;
+    var myhomeColorPickerTarget = null;
+
+    function getPickerHexColor(value) {
+      if (!value || value.trim().toLowerCase() === 'transparent') return '#000000';
+      var probe = document.createElement('span');
+      probe.style.color = value.trim();
+      document.body.appendChild(probe);
+      var rgb = window.getComputedStyle(probe).color;
+      probe.remove();
+      var channels = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+      if (!channels) return '#000000';
+      return '#' + channels.slice(1, 4).map(function(channel) {
+        return Number(channel).toString(16).padStart(2, '0');
+      }).join('');
+    }
+
+    function openColorFieldPicker(input) {
+      if (!myhomeColorPicker) {
+        myhomeColorPicker = document.createElement('input');
+        myhomeColorPicker.type = 'color';
+        myhomeColorPicker.tabIndex = -1;
+        myhomeColorPicker.setAttribute('aria-hidden', 'true');
+        Object.assign(myhomeColorPicker.style, {
+          position: 'fixed', left: '0', top: '0', width: '1px', height: '1px',
+          padding: '0', border: '0', opacity: '0', pointerEvents: 'none', zIndex: '-1'
+        });
+        myhomeColorPicker.addEventListener('input', function() {
+          if (!myhomeColorPickerTarget || !myhomeColorPickerTarget.isConnected) return;
+          myhomeColorPickerTarget.value = myhomeColorPicker.value;
+          myhomeColorPickerTarget.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        myhomeColorPicker.addEventListener('change', function() {
+          if (myhomeColorPickerTarget && myhomeColorPickerTarget.isConnected) {
+            myhomeColorPickerTarget.focus({ preventScroll: true });
+          }
+        });
+        document.body.appendChild(myhomeColorPicker);
+      }
+
+      myhomeColorPickerTarget = input;
+      myhomeColorPicker.value = getPickerHexColor(input.value);
+      input.focus({ preventScroll: true });
+      try {
+        if (typeof myhomeColorPicker.showPicker === 'function') myhomeColorPicker.showPicker();
+        else myhomeColorPicker.click();
+      } catch (error) {
+        myhomeColorPicker.click();
+      }
+    }
+
+    function addColorPickerButton(input) {
+      if (!isColorField(input) || input.closest('.color-picker-field')) return;
+      var wrapper = document.createElement('span');
+      wrapper.className = 'color-picker-field';
+      wrapper.style.flex = input.style.flex || '1 1 auto';
+      wrapper.style.width = '100%';
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+
+      input.style.flex = '1 1 auto';
+      input.style.width = '100%';
+      input.style.minWidth = '0';
+      input.style.paddingRight = '30px';
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'color-picker-trigger';
+      button.title = 'Choose a color';
+      button.setAttribute('aria-label', 'Choose a color for ' + (input.getAttribute('aria-label') || input.placeholder || input.name || 'this field'));
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.8-4.2 1 1 0 0 1 .7-1.8H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9ZM7.5 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm2-4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" fill="currentColor"/></svg>';
+      button.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openColorFieldPicker(input);
+      });
+      wrapper.appendChild(button);
+    }
+
     // Function to apply color preview to all color fields in a container
     function applyColorPreviewToContainer(container) {
-      const inputs = container.querySelectorAll('input[type="text"]');
+      const inputs = [];
+      if (container.matches && container.matches('input[type="text"]')) inputs.push(container);
+      inputs.push.apply(inputs, container.querySelectorAll('input[type="text"]'));
       console.log('🔍 Checking', inputs.length, 'text inputs for color fields');
 
       inputs.forEach(input => {
         if (isColorField(input)) {
           console.log('✅ Found color field:', input.id || input.placeholder);
+          addColorPickerButton(input);
           applyColorPreview(input);
 
           // Add event listeners if not already added
