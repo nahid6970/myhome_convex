@@ -165,7 +165,7 @@
 ## Color Preview System
 **Status:** ✅ Complete
 **Description:** Live color preview in all color input fields as you type, with a palette button inside each field to open the native color picker.
-**Implementation:** `applyColorPreview()` and the inline color form setup in `index.html` preview typed values, add a picker button inside each color field, and write selected colors back to the text field.
+**Implementation:** `applyColorPreview()` previews typed values. A separate palette button is overlaid at the right edge of each color field without wrapping or resizing the input; clicking it opens the native picker and writes the selection back to the field.
 **Files Involved:** `index.html`, `style.css`
 **Usage:** Type any color value (hex, rgb, named) for an instant preview, or click the palette icon inside a color field to open the picker.
 

@@ -40,7 +40,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
   </style>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 
 <body>
@@ -494,7 +494,7 @@
             <input type="text" id="link-font-family" placeholder="Font Family" style="flex: 1;">
             <input type="text" id="link-font-size" placeholder="Font Size" style="flex: 1;">
           </div>
-          <div style="display: flex; gap: 10px;">
+          <div class="compact-size-row compact-size-row-two">
             <input type="text" id="link-li-border-color" value="transparent" placeholder="Border Color" class="color-input"
               style="flex: 1;">
             <input type="text" id="link-li-border-radius" placeholder="Border Radius" style="flex: 1;">
@@ -700,7 +700,7 @@
             <input type="text" id="edit-link-font-family" placeholder="Font Family" style="flex: 1;">
             <input type="text" id="edit-link-font-size" placeholder="Font Size" style="flex: 1;">
           </div>
-          <div style="display: flex; gap: 10px;">
+          <div class="compact-size-row compact-size-row-two">
             <input type="text" id="edit-link-li-border-color" value="transparent" placeholder="Border Color" class="color-input" style="flex: 1;">
             <input type="text" id="edit-link-li-border-radius" placeholder="Border Radius" style="flex: 1;">
           </div>
@@ -1112,7 +1112,7 @@
       }).join('');
     }
 
-    function openColorFieldPicker(input) {
+    function openColorFieldPicker(input, anchor) {
       if (!myhomeColorPicker) {
         myhomeColorPicker = document.createElement('input');
         myhomeColorPicker.type = 'color';
@@ -1137,6 +1137,9 @@
 
       myhomeColorPickerTarget = input;
       myhomeColorPicker.value = getPickerHexColor(input.value);
+      var anchorRect = anchor.getBoundingClientRect();
+      myhomeColorPicker.style.left = Math.round(anchorRect.right - 24) + 'px';
+      myhomeColorPicker.style.top = Math.round(anchorRect.bottom) + 'px';
       input.focus({ preventScroll: true });
       try {
         if (typeof myhomeColorPicker.showPicker === 'function') myhomeColorPicker.showPicker();
@@ -1146,20 +1149,23 @@
       }
     }
 
+    function positionColorPickerButton(input, button) {
+      var parent = input.parentElement;
+      if (!parent) return;
+      if (window.getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+      var parentRect = parent.getBoundingClientRect();
+      var inputRect = input.getBoundingClientRect();
+      button.style.left = Math.round(inputRect.right - parentRect.left - 28) + 'px';
+      button.style.top = Math.round(inputRect.top - parentRect.top + (inputRect.height - 24) / 2) + 'px';
+    }
+
     function addColorPickerButton(input) {
-      if (!isColorField(input) || input.closest('.color-picker-field')) return;
-      var wrapper = document.createElement('span');
-      wrapper.className = 'color-picker-field';
-      wrapper.style.flex = input.style.flex || '1 1 auto';
-      wrapper.style.width = '100%';
-      input.parentNode.insertBefore(wrapper, input);
-      wrapper.appendChild(input);
-
-      input.style.flex = '1 1 auto';
-      input.style.width = '100%';
-      input.style.minWidth = '0';
-      input.style.paddingRight = '30px';
-
+      if (input._colorPickerButton) {
+        positionColorPickerButton(input, input._colorPickerButton);
+        return;
+      }
+      var parent = input.parentElement;
+      if (!parent) return;
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'color-picker-trigger';
@@ -1169,9 +1175,11 @@
       button.addEventListener('click', function(event) {
         event.preventDefault();
         event.stopPropagation();
-        openColorFieldPicker(input);
+        openColorFieldPicker(input, button);
       });
-      wrapper.appendChild(button);
+      parent.appendChild(button);
+      input._colorPickerButton = button;
+      positionColorPickerButton(input, button);
     }
 
     // Function to apply color preview to all color fields in a container
@@ -1184,6 +1192,9 @@
       inputs.forEach(input => {
         if (isColorField(input)) {
           console.log('✅ Found color field:', input.id || input.placeholder);
+          input.classList.add('color-input');
+          input.style.paddingRight = '34px';
+          input.title = 'Type a color value or click the palette button to choose one';
           addColorPickerButton(input);
           applyColorPreview(input);
 
@@ -1215,6 +1226,11 @@
     document.addEventListener('DOMContentLoaded', function () {
       console.log('🚀 Color preview system initialized');
       applyColorPreviewToContainer(document);
+      window.addEventListener('resize', function() {
+        document.querySelectorAll('input.color-input').forEach(function(input) {
+          if (input._colorPickerButton) positionColorPickerButton(input, input._colorPickerButton);
+        });
+      });
 
       // Use MutationObserver to detect when popups are opened and fields are populated
       const observer = new MutationObserver(function (mutations) {

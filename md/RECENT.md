@@ -8,9 +8,11 @@ All sessions recorded here — no archiving, full history in one place.
 **What We Accomplished:**
 - Added an inline palette button to every color field to open the native color picker.
 - Picker selections update the existing text value and live preview.
+- Anchored the native picker to its field button so it opens beside the selected field.
+- Overlay the separate palette button at the input edge without wrapping or resizing the form fields.
 
 **Files Modified:**
-- `index.html`, `style.css` - Added inline picker buttons and native picker behavior.
+- `index.html`, `style.css` - Added inline palette icons and native picker behavior without wrapping form fields.
 - `md/FEATURES.md` - Updated color field documentation.
 
 ---
