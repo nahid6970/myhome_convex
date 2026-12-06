@@ -3,6 +3,17 @@ All sessions recorded here — no archiving, full history in one place.
 
 ---
 
+## [2026-12-06] - Move Topbar Controls into a Left Sidebar
+
+**What We Accomplished:**
+- Converted the topbar into a fixed left rail for the version badge, settings, and sidebar buttons.
+- Shifted the main content to account for the rail on desktop and mobile layouts.
+
+**Files Modified:**
+- `style.css` - Added the fixed vertical rail and responsive content spacing.
+
+---
+
 ## [2026-12-06] - Copy Styling Between Groups
 
 **What We Accomplished:**
