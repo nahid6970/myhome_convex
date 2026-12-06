@@ -3,6 +3,20 @@ All sessions recorded here — no archiving, full history in one place.
 
 ---
 
+## [2026-12-06] - Copy Styling Between Groups
+
+**What We Accomplished:**
+- Added a Copy styling from dropdown to Edit Group.
+- Selecting a group copies its colors, borders, sizes, fonts, and popup styling into the current form for review before saving.
+- Kept group identity, layout type, and behavior settings unchanged.
+
+**Files Modified:**
+- `index.html` - Added the style source dropdown.
+- `links-handler.js` - Populated the dropdown and copied visual style values into the form.
+- `md/FEATURES.md` - Documented the feature.
+
+---
+
 ## [2026-12-06] - Set Items Per Row for Normal Groups
 
 **What We Accomplished:**

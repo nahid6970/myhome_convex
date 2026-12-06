@@ -2849,9 +2849,65 @@ async function reorderLinks(fromIndex, toIndex) {
 }
 
 // Edit group popup
+const GROUP_VISUAL_STYLE_FIELDS = [
+  'top_bg_color', 'top_text_color', 'top_border_color', 'top_hover_color',
+  'top_width', 'top_height', 'top_font_family', 'top_font_size',
+  'popup_bg_color', 'popup_text_color', 'popup_border_color', 'popup_border_radius',
+  'horizontal_bg_color', 'horizontal_text_color', 'horizontal_border_color', 'horizontal_hover_color'
+];
+
+function copyGroupVisualStyle(sourceGroupName) {
+  const source = links.find(link => (link.group || 'Ungrouped') === sourceGroupName);
+  if (!source) return;
+
+  const fields = {
+    top_bg_color: 'edit-group-top-bg-color',
+    top_text_color: 'edit-group-top-text-color',
+    top_border_color: 'edit-group-top-border-color',
+    top_hover_color: 'edit-group-top-hover-color',
+    top_width: 'edit-group-top-width',
+    top_height: 'edit-group-top-height',
+    top_font_family: 'edit-group-top-font-family',
+    top_font_size: 'edit-group-top-font-size',
+    popup_bg_color: 'edit-group-popup-bg-color',
+    popup_text_color: 'edit-group-popup-text-color',
+    popup_border_color: 'edit-group-popup-border-color',
+    popup_border_radius: 'edit-group-popup-border-radius',
+    horizontal_bg_color: 'edit-group-horizontal-bg-color',
+    horizontal_text_color: 'edit-group-horizontal-text-color',
+    horizontal_border_color: 'edit-group-horizontal-border-color',
+    horizontal_hover_color: 'edit-group-horizontal-hover-color'
+  };
+
+  for (const field of GROUP_VISUAL_STYLE_FIELDS) {
+    document.getElementById(fields[field]).value = source[field] || '';
+  }
+
+  if (typeof applyColorPreviewToContainer === 'function') {
+    applyColorPreviewToContainer(document.getElementById('edit-group-popup'));
+  }
+}
+
+document.getElementById('edit-group-copy-style-from').addEventListener('change', event => {
+  if (event.target.value) copyGroupVisualStyle(event.target.value);
+  event.target.value = '';
+});
+
 function openEditGroupPopup(groupName) {
   const groupLinks = links.filter(l => (l.group || 'Ungrouped') === groupName);
   const firstLink = groupLinks[0] || {};
+
+  const copyStyleSelect = document.getElementById('edit-group-copy-style-from');
+  copyStyleSelect.replaceChildren(copyStyleSelect.options[0]);
+  const otherGroupNames = [...new Set(links.map(link => link.group || 'Ungrouped'))]
+    .filter(name => name !== groupName)
+    .sort((a, b) => a.localeCompare(b));
+  otherGroupNames.forEach(name => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    copyStyleSelect.appendChild(option);
+  });
 
   document.getElementById('edit-group-original-name').value = groupName;
   document.getElementById('edit-group-name').value = groupName;
