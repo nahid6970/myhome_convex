@@ -550,32 +550,43 @@ body {
 }
 
 .group-popup-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #fff;
+  background: transparent;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: transform 0.15s ease;
 }
 
-.group-popup-icon-button svg {
-  display: block;
-  width: 18px;
-  height: 18px;
+#group_type_box-popup button.group-popup-icon-button,
+#group_type_box-popup button.group-popup-icon-button:hover {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
-.group-popup-add-btn {
-  background: #16a34a;
+.group-popup-icon-button::before {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  border-radius: 50%;
+  content: '';
 }
 
-#group_type_box-popup .close-button.group-popup-icon-button {
-  background: #dc4c4c;
+.group-popup-add-btn::before {
+  background: #0a84ff;
+}
+
+#group_type_box-popup .close-button.group-popup-icon-button::before {
+  background: #ff5f57;
 }
 
 .group-popup-add-btn[hidden] {
@@ -583,15 +594,16 @@ body {
 }
 
 #group_type_box-popup .group-popup-add-btn:hover {
-  background: #15803d;
-  transform: scale(1.06);
-  color: #fff;
+  transform: scale(1.12);
 }
 
 #group_type_box-popup .close-button.group-popup-icon-button:hover {
-  background: #b91c1c;
-  transform: scale(1.06);
-  color: #fff;
+  transform: scale(1.12);
+}
+
+.group-popup-icon-button:focus-visible {
+  outline: 2px solid #9cc8ff;
+  outline-offset: 1px;
 }
 
 .popup-content-inner {
