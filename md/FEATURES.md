@@ -103,8 +103,8 @@
 
 ## Items Per Row for Normal Groups
 **Status:** ✅ Complete
-**Description:** Normal group settings can limit the number of link items on each row. `0` keeps automatic wrapping, and item-level **Start on New Line** breaks continue to work.
-**Implementation:** Optional `items_per_row` group data configures a CSS grid for regular groups.
+**Description:** Normal group settings can limit the number of link items on each row. `0` keeps automatic wrapping, item-level **Start on New Line** breaks continue to work, and **Center** optionally centers a group's items when rows are not full.
+**Implementation:** Optional `items_per_row` and `center_group_content` group data configure the regular group's CSS grid and alignment.
 **Files Involved:** `index.html`, `convex/schema.ts`, `convex/functions.ts`, `links-handler.js`
 
 ---

@@ -584,6 +584,20 @@ body {
   list-style: none;
 }
 
+.link-group.center-group-content ul,
+.popup-content-inner.center-group-content {
+  justify-content: center;
+}
+
+.link-group.center-group-content ul > .link-item,
+.popup-content-inner.center-group-content .link-item {
+  flex-grow: 0;
+}
+
+.link-group.center-group-content.list-style ul {
+  align-items: center;
+}
+
 /* Mobile Responsiveness */
 @media (max-width: 768px) {
   .group_type_box {

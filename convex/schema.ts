@@ -46,6 +46,7 @@ export default defineSchema({
     item_order: v.optional(v.number()),
     display_style: v.optional(v.string()),
     items_per_row: v.optional(v.number()),
+    center_group_content: v.optional(v.boolean()),
     horizontal_stack: v.optional(v.boolean()),
     password_protect: v.optional(v.boolean()),
     group_password: v.optional(v.string()),

@@ -919,6 +919,7 @@ function refreshOpenPopup() {
 
   // Apply group styling to popup
   popupBox.querySelector('.group-popup-add-btn').hidden = !firstLink.box_group;
+  popupContent.classList.toggle('center-group-content', !!firstLink.center_group_content);
   if (firstLink.popup_bg_color) popupBox.style.backgroundColor = firstLink.popup_bg_color;
   popupBox.querySelector('.popup-header').style.backgroundColor = firstLink.popup_bg_color || '#31343a';
   if (firstLink.popup_text_color) popupBox.style.color = firstLink.popup_text_color;
@@ -1428,6 +1429,7 @@ function createCollapsibleGroup(groupName, items) {
         popupTitle.dataset.groupName = groupName;
       }
       popupBox.querySelector('.group-popup-add-btn').hidden = true;
+      popupContent.classList.toggle('center-group-content', !!firstLink.center_group_content);
 
       // Clone all link items into popup
       items.forEach(({ link, index }) => {
@@ -1473,6 +1475,7 @@ function createRegularGroup(groupName, items) {
   div.dataset.groupName = groupName;
 
   const firstLink = items[0].link;
+  if (firstLink.center_group_content) div.classList.add('center-group-content');
   const isHorizontal = firstLink.horizontal_stack;
 
   const isBoxGroup = firstLink.box_group;
@@ -1566,6 +1569,7 @@ function createRegularGroup(groupName, items) {
         popupTitle.dataset.groupName = groupName;
       }
       popupBox.querySelector('.group-popup-add-btn').hidden = false;
+      popupContent.classList.toggle('center-group-content', !!firstLink.center_group_content);
 
       items.forEach(({ link, index }) => {
         // Add invisible line break before item if needed
@@ -2831,7 +2835,7 @@ async function reorderLinks(fromIndex, toIndex) {
   // becomes items[0] (the source of truth for group styling/order). We fix this by copying
   // the canonical group props (from whichever item has the most set) to all group members.
   const GROUP_PROPS = ['collapsible','box_group','horizontal_stack','display_style',
-    'items_per_row','group_order','group_start_new_line','top_name','top_bg_color','top_text_color',
+    'items_per_row','center_group_content','group_order','group_start_new_line','top_name','top_bg_color','top_text_color',
     'top_border_color','top_hover_color','top_width','top_height','top_font_family',
     'top_font_size','popup_bg_color','popup_text_color','popup_border_color',
     'popup_border_radius','horizontal_bg_color','horizontal_text_color',
@@ -2930,6 +2934,7 @@ function openEditGroupPopup(groupName) {
   if (!origPwdVal) { origPwdVal = document.createElement('input'); origPwdVal.type = 'hidden'; origPwdVal.id = 'edit-group-original-password-value'; document.getElementById('edit-group-form').appendChild(origPwdVal); }
   origPwdVal.value = firstLink.group_password || '';
   document.getElementById('edit-group-group-start-new-line').checked = firstLink.group_start_new_line || false;
+  document.getElementById('edit-group-center-content').checked = firstLink.center_group_content || false;
   document.getElementById('edit-group-items-per-row').value = firstLink.items_per_row || 0;
 
   // Set group type radio
@@ -3038,6 +3043,7 @@ document.getElementById('edit-group-form').addEventListener('submit', async (e) 
     password_protect: document.getElementById('edit-group-password-protect').checked,
     group_password: document.getElementById('edit-group-password-value')?.value || undefined,
     group_start_new_line: document.getElementById('edit-group-group-start-new-line').checked,
+    center_group_content: document.getElementById('edit-group-center-content').checked,
     items_per_row: Math.max(0, Math.min(50, Math.floor(Number(document.getElementById('edit-group-items-per-row').value) || 0))),
     top_name: document.getElementById('edit-group-top-name').value,
     top_bg_color: document.getElementById('edit-group-top-bg-color').value,

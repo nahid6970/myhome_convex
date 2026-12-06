@@ -3,6 +3,31 @@ All sessions recorded here — no archiving, full history in one place.
 
 ---
 
+## [2026-12-06] - Make Group Content Centering Optional
+
+**What We Accomplished:**
+- Added a per-group Center option, off by default.
+- Center alignment now applies only to groups where the option is enabled, including box-group popup contents.
+
+**Files Modified:**
+- `index.html` - Added the Center option to Group Settings.
+- `convex/schema.ts`, `convex/functions.ts` - Persisted and validated `center_group_content`.
+- `links-handler.js`, `style.css` - Applied alignment conditionally per group.
+- `md/FEATURES.md` - Updated the feature description.
+
+---
+
+## [2026-12-06] - Center Group Items in Short Rows
+
+**What We Accomplished:**
+- Centered group items when rows are not full, including content in the box-group popup.
+- Centered items in list-style groups as well.
+
+**Files Modified:**
+- `style.css` - Centered group content and prevented items from stretching across unused row space.
+
+---
+
 ## [2026-12-06] - Keep Group Popup Header Visible and Add Group Items
 
 **What We Accomplished:**
